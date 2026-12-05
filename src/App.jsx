@@ -17,6 +17,10 @@ import StringMatrix from './components/StringMatrix';
 import LearnSection from './components/LearnSection';
 import ChromaTunerLogo from './components/ChromaTunerLogo';
 import {
+  SegmentedPillControl,
+  UnderlineHoverTabs,
+} from './components/MotionNavPrimitives';
+import {
   applyThemeToDocument,
   loadTheme,
   saveTheme,
@@ -165,34 +169,18 @@ function App() {
           </button>
 
           {/* Top-Level Navigation: Tuner | Learn */}
-          <nav
-            aria-label="Primary Navigation"
-            className="flex items-center gap-0.5 sm:gap-1 glass-recessed rounded-[3px] p-0.5 sm:p-1 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => switchView('tuner')}
-              aria-pressed={activeView === 'tuner'}
-              className={`min-h-[34px] sm:min-h-[38px] px-1.5 sm:px-5 py-1 sm:py-1.5 rounded-[2px] font-mono text-[10px] sm:text-xs font-semibold whitespace-nowrap shrink-0 active:scale-[0.98] transition-[transform,background-color,color] duration-150 cursor-pointer ${
-                activeView === 'tuner'
-                  ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-              }`}
-            >
-              Tuner
-            </button>
-            <button
-              type="button"
-              onClick={() => switchView('learn')}
-              aria-pressed={activeView === 'learn'}
-              className={`min-h-[34px] sm:min-h-[38px] px-1.5 sm:px-5 py-1 sm:py-1.5 rounded-[2px] font-mono text-[10px] sm:text-xs font-semibold whitespace-nowrap shrink-0 active:scale-[0.98] transition-[transform,background-color,color] duration-150 cursor-pointer ${
-                activeView === 'learn'
-                  ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-              }`}
-            >
-              Learn
-            </button>
+          <nav aria-label="Primary Navigation" className="shrink-0">
+            <SegmentedPillControl
+              items={[
+                { id: 'tuner', label: 'Tuner' },
+                { id: 'learn', label: 'Learn' },
+              ]}
+              value={activeView}
+              onChange={switchView}
+              variant="cyan"
+              size="sm"
+              buttonClassName="min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-5 text-[11px] sm:text-xs"
+            />
           </nav>
 
           <div className="shrink-0 flex items-center gap-1 sm:gap-2">
@@ -267,60 +255,37 @@ function App() {
       >
         {/* Instrument & Tuning Preset Workspace Bar (Tuner View) */}
         {activeView === 'tuner' && (
-          <div className="glass-panel rounded-[4px] p-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
-            <div
-              role="group"
-              aria-label="Instrument Selector"
-              className="grid grid-cols-3 sm:flex items-center gap-1 glass-recessed rounded-[3px] p-1 shrink-0"
-            >
-              {INSTRUMENTS.map((inst) => {
-                const active = inst.id === activeInstrument;
-                return (
-                  <button
-                    key={inst.id}
-                    type="button"
-                    onClick={() => selectInstrument(inst.id)}
-                    aria-pressed={active}
-                    className={`min-h-[40px] sm:min-h-[36px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap shrink-0 active:scale-[0.98] transition-[transform,background-color,color] duration-150 cursor-pointer ${
-                      active
-                        ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                        : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    {inst.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="glass-panel rounded-[6px] p-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <SegmentedPillControl
+              ariaLabel="Instrument Selector"
+              items={INSTRUMENTS.map((inst) => ({
+                id: inst.id,
+                label: inst.label,
+              }))}
+              value={activeInstrument}
+              onChange={selectInstrument}
+              variant="cyan"
+              responsiveGridCols="grid-cols-3 sm:inline-flex"
+              className="shrink-0"
+              buttonClassName="min-h-[40px] sm:min-h-[36px] px-3"
+            />
 
             <div
               aria-hidden="true"
               className="hidden sm:block h-5 w-px bg-white/15 shrink-0"
             />
 
-            <nav
-              aria-label="Tuning Presets"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5 pr-0.5"
-            >
-              {visiblePresets.map((preset) => {
-                const active = preset.id === activePreset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setPresetId(preset.id)}
-                    aria-pressed={active}
-                    className={`min-h-[40px] sm:min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-[2px] border font-mono text-xs font-semibold active:scale-[0.98] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-150 cursor-pointer ${
-                      active
-                        ? 'bg-white/20 text-white border-cyan-300/60'
-                        : 'bg-white/[0.05] text-slate-300 border-white/12 hover:bg-white/[0.1]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </nav>
+            <UnderlineHoverTabs
+              ariaLabel="Tuning Presets"
+              role="navigation"
+              items={visiblePresets.map((preset) => ({
+                id: preset.id,
+                label: preset.label,
+              }))}
+              value={activePreset.id}
+              onChange={setPresetId}
+              className="min-w-0 flex-1"
+            />
           </div>
         )}
         {/* Accessible Microphone Error Banner */}

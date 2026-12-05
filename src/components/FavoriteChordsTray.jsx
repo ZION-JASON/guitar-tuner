@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { getChordVoicings } from '../utils/musicTheory';
 import { getInstrumentMeta } from '../utils/frequencyUtils';
 import ChordDiagramSVG from './ChordDiagramSVG';
+import { SegmentedPillControl } from './MotionNavPrimitives';
 
 const FavoriteChordsTray = ({
   favorites = [],
@@ -88,32 +89,17 @@ const FavoriteChordsTray = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {hasMultipleInstruments && (
-            <div className="flex items-center gap-1 glass-recessed rounded-[3px] p-1">
-              <button
-                type="button"
-                onClick={() => setScope('all')}
-                aria-pressed={scope === 'all'}
-                className={`min-h-[34px] px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
-                  scope === 'all'
-                    ? 'bg-white/20 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                All ({resolvedItems.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope('current')}
-                aria-pressed={scope === 'current'}
-                className={`min-h-[34px] px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
-                  scope === 'current'
-                    ? 'bg-white/20 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {getInstrumentMeta(currentInstrument).shortLabel}
-              </button>
-            </div>
+            <SegmentedPillControl
+              ariaLabel="Filter Favorites by Instrument"
+              items={[
+                { id: 'all', label: `All (${resolvedItems.length})` },
+                { id: 'current', label: getInstrumentMeta(currentInstrument).shortLabel },
+              ]}
+              value={scope}
+              onChange={setScope}
+              variant="subtle"
+              size="xs"
+            />
           )}
 
           {visibleItems.length > 0 && onQueueAllFavorites && (

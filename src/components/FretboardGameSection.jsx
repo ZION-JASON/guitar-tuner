@@ -18,6 +18,7 @@ import {
   pickNextFretboardQuestion,
   saveFretboardGameStats,
 } from '../utils/fretboardGame';
+import { SegmentedPillControl } from './MotionNavPrimitives';
 
 const FRET_MARKERS = new Set([3, 5, 7, 9, 12, 15]);
 
@@ -361,100 +362,70 @@ const FretboardGameSection = ({ instrument = 'guitar', refFrequency = 440 }) => 
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Fretboard Game Mode"
-            className="grid grid-cols-3 sm:inline-flex items-center gap-1 glass-recessed rounded-[3px] p-1 shrink-0 w-full lg:w-auto"
-          >
-            {GAME_MODES.map((m) => {
-              const active = gameMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGameMode(m.id)}
-                  className={`min-h-[38px] px-1.5 sm:px-3 py-1.5 rounded-[2px] font-mono text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                      : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {m.id === 'quiz10' ? (
-                    <>
-                      <span className="sm:hidden">10-Quiz</span>
-                      <span className="hidden sm:inline">{m.label}</span>
-                    </>
-                  ) : (
-                    m.label
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedPillControl
+            ariaLabel="Fretboard Game Mode"
+            items={GAME_MODES.map((m) => ({
+              id: m.id,
+              label:
+                m.id === 'quiz10' ? (
+                  <>
+                    <span className="sm:hidden">10-Quiz</span>
+                    <span className="hidden sm:inline">{m.label}</span>
+                  </>
+                ) : (
+                  m.label
+                ),
+              ariaLabel: m.label,
+            }))}
+            value={gameMode}
+            onChange={setGameMode}
+            variant="cyan"
+            size="sm"
+            responsiveGridCols="grid-cols-3 sm:inline-flex"
+            className="shrink-0 w-full lg:w-auto"
+            buttonClassName="min-h-[38px] px-1.5 sm:px-3 text-[11px] sm:text-xs"
+          />
         </div>
 
         {/* Filter Row: Fret Range, Note Pool, String Focus, Helpers */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2 pt-2.5 border-t border-white/10">
           <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap sm:items-center gap-1.5 w-full xl:w-auto">
             {/* Fret Range */}
-            <div
-              role="group"
-              aria-label="Fret Range"
-              className="grid grid-cols-3 sm:inline-flex items-center gap-1 glass-recessed rounded-[3px] p-1 w-full sm:w-auto shrink-0"
-            >
-              {FRET_RANGES.map((r) => {
-                const active = fretRangeId === r.id;
-                const compactLabel =
+            <SegmentedPillControl
+              ariaLabel="Fret Range"
+              items={FRET_RANGES.map((r) => ({
+                id: r.id,
+                label:
                   r.id === 'beginner'
                     ? '0–5 Open'
                     : r.id === 'octave'
                       ? '0–12 Oct'
-                      : '0–15 Neck';
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFretRangeId(r.id)}
-                    className={`min-h-[34px] px-1.5 sm:px-2 py-1 rounded-[2px] font-mono text-[10px] sm:text-[11px] font-semibold whitespace-nowrap flex items-center justify-center cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {compactLabel}
-                  </button>
-                );
-              })}
-            </div>
+                      : '0–15 Neck',
+              }))}
+              value={fretRangeId}
+              onChange={setFretRangeId}
+              variant="subtle"
+              size="xs"
+              responsiveGridCols="grid-cols-3 sm:inline-flex"
+              className="w-full sm:w-auto shrink-0"
+              buttonClassName="min-h-[34px] px-1.5 sm:px-2.5 text-[10px] sm:text-[11px]"
+            />
 
             {/* Natural vs All 12 Chromatic Notes */}
-            <div
-              role="group"
-              aria-label="Note Pool Difficulty"
-              className="grid grid-cols-2 sm:inline-flex items-center gap-1 glass-recessed rounded-[3px] p-1 w-full sm:w-auto shrink-0"
-            >
-              {NOTE_POOLS.map((np) => {
-                const active = notePool === np.id;
-                const compactLabel = np.id === 'natural' ? 'Natural C–B' : 'All 12';
-                return (
-                  <button
-                    key={np.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setNotePool(np.id)}
-                    className={`min-h-[34px] px-1.5 sm:px-2 py-1 rounded-[2px] font-mono text-[10px] sm:text-[11px] font-semibold whitespace-nowrap flex items-center justify-center cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {compactLabel}
-                  </button>
-                );
-              })}
-            </div>
+            <SegmentedPillControl
+              ariaLabel="Note Pool Difficulty"
+              items={NOTE_POOLS.map((np) => ({
+                id: np.id,
+                label: np.id === 'natural' ? 'Natural C–B' : 'All 12',
+              }))}
+              value={notePool}
+              onChange={setNotePool}
+              variant="subtle"
+              size="xs"
+              responsiveGridCols="grid-cols-2 sm:inline-flex"
+              className="w-full sm:w-auto shrink-0"
+              buttonClassName="min-h-[34px] px-1.5 sm:px-2.5 text-[10px] sm:text-[11px]"
+            />
 
             {/* String Filter */}
             <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">

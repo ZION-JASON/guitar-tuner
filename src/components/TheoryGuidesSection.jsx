@@ -13,6 +13,11 @@ import {
 import { getInstrumentMeta } from '../utils/frequencyUtils';
 import { learnAudio } from '../utils/audioSynth';
 import RhythmTheorySection from './RhythmTheorySection';
+import {
+  SegmentedPillControl,
+  UnderlineHoverTabs,
+  VerticalSidebarNav,
+} from './MotionNavPrimitives';
 
 const THEORY_TOPICS = [
   { id: 'all', label: 'All Guides' },
@@ -530,44 +535,54 @@ const TheoryGuidesSection = ({
   const showSection = (id) => topicFilter === 'all' || topicFilter === id;
 
   return (
-    <section aria-label="Music Theory, Tabs, Circle of Fifths, and Nashville Numbers" className="flex flex-col gap-5">
-      {/* Sub-Navigation Filter */}
-      <div className="glass-panel rounded-[4px] p-3.5 sm:p-4 flex flex-col gap-2.5">
+    <section
+      aria-label="Music Theory, Tabs, Circle of Fifths, and Nashville Numbers"
+      className="grid grid-cols-1 lg:grid-cols-[244px_minmax(0,1fr)] gap-4 sm:gap-5 items-start"
+    >
+      {/* Mobile / Tablet Inline Underline + Hover-Pill Topic Tabs */}
+      <div className="lg:hidden flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display font-bold text-base sm:text-lg text-white">
-            Theory, Tabs &amp; Studio Guides
+          <h2 className="font-display font-bold text-base text-white">
+            Theory &amp; Studio Guides
           </h2>
           <p className="font-sans text-xs text-slate-300">
-            Synced to <span className="font-mono text-cyan-300 font-semibold">{selectedRootName}</span> · {instMeta.label}
+            <span className="font-mono text-cyan-300 font-semibold">{selectedRootName}</span> · {instMeta.shortLabel}
           </p>
         </div>
-
-        <div
+        <UnderlineHoverTabs
+          ariaLabel="Filter Theory Guide Topics"
           role="group"
-          aria-label="Filter Theory Guide Topics"
-          className="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:grid lg:grid-cols-6 no-scrollbar py-0.5 pr-0.5 lg:py-0 lg:pr-0"
-        >
-          {THEORY_TOPICS.map((topic) => {
-            const active = topicFilter === topic.id;
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTopicFilter(topic.id)}
-                className={`min-h-[38px] px-2.5 py-1.5 rounded-[2px] border font-mono text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 flex items-center justify-center cursor-pointer transition-colors ${
-                  active
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-[0_2px_12px_rgba(34,211,238,0.28)]'
-                    : 'bg-white/[0.05] text-slate-300 border-white/12 hover:bg-white/[0.12] hover:text-white'
-                }`}
-              >
-                {topic.label}
-              </button>
-            );
-          })}
-        </div>
+          items={THEORY_TOPICS.map((topic) => ({
+            id: topic.id,
+            label: topic.label,
+          }))}
+          value={topicFilter}
+          onChange={setTopicFilter}
+        />
       </div>
 
+      {/* Desktop Vertical Sidebar Navigation with Gliding Hover Pill & Left Accent Rail */}
+      <aside className="hidden lg:flex flex-col gap-3 glass-recessed rounded-[8px] p-3 sticky top-4">
+        <div className="px-2 pb-2 border-b border-white/10">
+          <h2 className="font-display font-bold text-sm text-white">
+            Theory &amp; Guides
+          </h2>
+          <p className="mt-0.5 font-mono text-[11px] text-cyan-300">
+            {selectedRootName} · {instMeta.shortLabel}
+          </p>
+        </div>
+        <VerticalSidebarNav
+          ariaLabel="Filter Theory Guide Topics"
+          items={THEORY_TOPICS.map((topic) => ({
+            id: topic.id,
+            label: topic.label,
+          }))}
+          value={topicFilter}
+          onChange={setTopicFilter}
+        />
+      </aside>
+
+      <div className="min-w-0 flex flex-col gap-5">
       {/* 1. INTERACTIVE CIRCLE OF FIFTHS */}
       {showSection('circle') && (
         <article
@@ -1199,28 +1214,20 @@ const TheoryGuidesSection = ({
 
           {/* Interactive Chart Selector + Key Switcher */}
           <div className="glass-recessed rounded-[3px] p-3.5 sm:p-4 flex flex-col gap-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {NASHVILLE_CHARTS.map((chart) => {
-                  const active = chart.id === nashvilleChartId;
-                  return (
-                    <button
-                      key={chart.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setNashvilleChartId(chart.id)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-[2px] border font-mono text-xs font-semibold cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-white/20 text-white border-white/35'
-                          : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.1]'
-                      }`}
-                    >
-                      {chart.name}
-                    </button>
-                  );
-                })}
-              </div>
-              <span className="font-mono text-[11px] text-cyan-300">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <UnderlineHoverTabs
+                ariaLabel="Nashville Progression Charts"
+                role="group"
+                size="sm"
+                items={NASHVILLE_CHARTS.map((chart) => ({
+                  id: chart.id,
+                  label: chart.name,
+                }))}
+                value={nashvilleChartId}
+                onChange={setNashvilleChartId}
+                className="min-w-0 flex-1"
+              />
+              <span className="font-mono text-[11px] text-cyan-300 shrink-0">
                 Key of {nashvilleChart.keyName} · {nashvilleChart.feel}
               </span>
             </div>
@@ -1314,36 +1321,20 @@ const TheoryGuidesSection = ({
               </p>
             </div>
 
-            <div
+            <UnderlineHoverTabs
+              ariaLabel="Core Theory Topics"
               role="tablist"
-              aria-label="Core Theory Topics"
-              className="flex items-center gap-1 glass-recessed rounded-[3px] p-1 overflow-x-auto no-scrollbar py-0.5 pr-0.5 sm:py-1 sm:pr-1 shrink-0"
-            >
-              {[
+              size="sm"
+              items={[
                 { id: 'fretboard', label: 'Fretboard & Steps' },
                 { id: 'formulas', label: 'Chord Formulas' },
                 { id: 'caged', label: 'CAGED Shapes' },
                 { id: 'modes', label: 'Rel. Minor & Modes' },
-              ].map((sub) => {
-                const active = theorySubTab === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTheorySubTab(sub.id)}
-                    className={`min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {sub.label}
-                  </button>
-                );
-              })}
-            </div>
+              ]}
+              value={theorySubTab}
+              onChange={setTheorySubTab}
+              className="shrink-0 max-w-full"
+            />
           </div>
 
           {theorySubTab === 'fretboard' && (
@@ -1504,26 +1495,18 @@ const TheoryGuidesSection = ({
 
           {theorySubTab === 'caged' && (
             <div className="flex flex-col gap-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {CAGED_SHAPES.map((shape) => {
-                  const active = shape.letter === selectedCagedLetter;
-                  return (
-                    <button
-                      key={shape.letter}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedCagedLetter(shape.letter)}
-                      className={`min-h-[42px] px-4 py-1.5 rounded-[2px] border font-display font-bold text-base cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-cyan-400 text-slate-950 border-cyan-300'
-                          : 'bg-white/[0.05] text-white border-white/12 hover:bg-white/[0.12]'
-                      }`}
-                    >
-                      {shape.letter}-Shape
-                    </button>
-                  );
-                })}
-              </div>
+              <SegmentedPillControl
+                ariaLabel="CAGED Shapes"
+                items={CAGED_SHAPES.map((shape) => ({
+                  id: shape.letter,
+                  label: `${shape.letter}-Shape`,
+                }))}
+                value={selectedCagedLetter}
+                onChange={setSelectedCagedLetter}
+                variant="cyan"
+                size="sm"
+                className="self-start max-w-full overflow-x-auto no-scrollbar"
+              />
 
               {(() => {
                 const activeShape =
@@ -1593,6 +1576,7 @@ const TheoryGuidesSection = ({
           )}
         </article>
       )}
+      </div>
     </section>
   );
 };

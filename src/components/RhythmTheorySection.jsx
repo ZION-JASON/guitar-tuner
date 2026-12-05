@@ -12,6 +12,10 @@ import {
   getRhythmPatternsByCategory,
   resolveRhythmDemoBpm,
 } from '../utils/rhythmTheory';
+import {
+  SegmentedPillControl,
+  UnderlineHoverTabs,
+} from './MotionNavPrimitives';
 
 const DEMO_CHORD_QUALITIES = [
   { id: 'major', label: 'Major' },
@@ -310,30 +314,17 @@ const RhythmTheorySection = ({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {/* Demo Chord Quality Picker */}
-          <div
-            role="group"
-            aria-label="Rhythm Example Chord Type"
-            className="flex items-center gap-1 glass-recessed rounded-[3px] p-1"
-          >
-            {DEMO_CHORD_QUALITIES.map((q) => {
-              const active = demoQualityId === q.id;
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setDemoQualityId(q.id)}
-                  className={`min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-white/20 text-white'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {q.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedPillControl
+            ariaLabel="Rhythm Example Chord Type"
+            items={DEMO_CHORD_QUALITIES.map((q) => ({
+              id: q.id,
+              label: q.label,
+            }))}
+            value={demoQualityId}
+            onChange={setDemoQualityId}
+            variant="subtle"
+            size="sm"
+          />
 
           <button
             type="button"
@@ -528,98 +519,57 @@ const RhythmTheorySection = ({
             </p>
           </div>
 
-          <div
+          <UnderlineHoverTabs
+            ariaLabel="Filter Rhythm Categories"
             role="group"
-            aria-label="Filter Rhythm Categories"
-            className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-0.5 pr-0.5 sm:py-0 sm:pr-0"
-          >
-            {RHYTHM_CATEGORIES.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setCategory(cat)}
-                  className={`min-h-[38px] px-3 py-1 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-white/20 text-white border-white/35'
-                      : 'bg-white/[0.04] text-slate-300 border-white/12 hover:bg-white/[0.1]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
+            size="sm"
+            items={RHYTHM_CATEGORIES.map((cat) => ({
+              id: cat,
+              label: cat,
+            }))}
+            value={category}
+            onChange={setCategory}
+            className="w-full sm:w-auto max-w-full"
+          />
         </div>
 
         {/* Example Tempo Mode & Multi-Speed Controls */}
-        <div className="glass-recessed rounded-[3px] p-2.5 sm:p-3 border border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="glass-recessed rounded-[6px] p-2.5 sm:p-3 border border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Example Tempo:
             </span>
-            <div
-              role="group"
-              aria-label="Rhythm Example Tempo Source"
-              className="flex items-center gap-1 bg-slate-950/60 border border-white/10 rounded-[2px] p-0.5"
-            >
-              <button
-                type="button"
-                aria-pressed={tempoMode === 'original'}
-                onClick={() => handleSelectTempoMode('original')}
-                className={`min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  tempoMode === 'original'
-                    ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/45'
-                    : 'text-slate-300 border border-transparent hover:text-white'
-                }`}
-              >
-                Orig Tempo
-              </button>
-              <button
-                type="button"
-                aria-pressed={tempoMode === 'global'}
-                onClick={() => handleSelectTempoMode('global')}
-                className={`min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  tempoMode === 'global'
-                    ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/45'
-                    : 'text-slate-300 border border-transparent hover:text-white'
-                }`}
-              >
-                Global ({tempoMode === 'global' ? anchorGlobalBpm : clampBpm(bpm)} BPM)
-              </button>
-            </div>
+            <SegmentedPillControl
+              ariaLabel="Rhythm Example Tempo Source"
+              items={[
+                { id: 'original', label: 'Orig Tempo' },
+                {
+                  id: 'global',
+                  label: `Global (${tempoMode === 'global' ? anchorGlobalBpm : clampBpm(bpm)} BPM)`,
+                },
+              ]}
+              value={tempoMode}
+              onChange={handleSelectTempoMode}
+              variant="cyan"
+              size="sm"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Speed:
             </span>
-            <div
-              role="group"
-              aria-label="Rhythm Playback Speed"
-              className="flex items-center gap-1 bg-slate-950/60 border border-white/10 rounded-[2px] p-0.5"
-            >
-              {RHYTHM_SPEED_OPTIONS.map((opt) => {
-                const active = speedScale === opt.scale;
-                return (
-                  <button
-                    key={opt.scale}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleSelectSpeedScale(opt.scale)}
-                    className={`min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white border border-white/30'
-                        : 'text-slate-300 border border-transparent hover:text-white'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+            <SegmentedPillControl
+              ariaLabel="Rhythm Playback Speed"
+              items={RHYTHM_SPEED_OPTIONS.map((opt) => ({
+                id: opt.scale,
+                label: opt.label,
+              }))}
+              value={speedScale}
+              onChange={handleSelectSpeedScale}
+              variant="subtle"
+              size="sm"
+            />
           </div>
         </div>
 

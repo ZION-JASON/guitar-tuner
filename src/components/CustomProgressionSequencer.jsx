@@ -18,6 +18,7 @@ import {
   normalizeRhythmId,
 } from '../utils/rhythmTheory';
 import ChordDiagramSVG from './ChordDiagramSVG';
+import { SegmentedPillControl } from './MotionNavPrimitives';
 
 const QUICK_RHYTHM_IDS = [
   { id: 'single', label: 'Single' },
@@ -416,36 +417,18 @@ const CustomProgressionSequencer = ({
 
           {/* Playback Style */}
           {onChangePlayMode && (
-            <div
-              role="group"
-              aria-label="Sequence Playback Style"
-              className="flex items-center gap-1 glass-recessed rounded-[3px] p-1"
-            >
-              <button
-                type="button"
-                onClick={() => onChangePlayMode('strum')}
-                aria-pressed={playMode === 'strum'}
-                className={`min-h-[36px] sm:min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  playMode === 'strum'
-                    ? 'bg-white/20 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Strum
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangePlayMode('arpeggio')}
-                aria-pressed={playMode === 'arpeggio'}
-                className={`min-h-[36px] sm:min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  playMode === 'arpeggio'
-                    ? 'bg-white/20 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Arp
-              </button>
-            </div>
+            <SegmentedPillControl
+              ariaLabel="Sequence Playback Style"
+              items={[
+                { id: 'strum', label: 'Strum' },
+                { id: 'arpeggio', label: 'Arp' },
+              ]}
+              value={playMode}
+              onChange={onChangePlayMode}
+              variant="subtle"
+              size="xs"
+              buttonClassName="min-h-[36px] sm:min-h-[32px] px-2.5"
+            />
           )}
 
           {/* Primary Play / Stop CTA */}

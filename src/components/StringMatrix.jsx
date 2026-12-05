@@ -6,6 +6,7 @@ import {
   MIN_REF_FREQUENCY,
   midiToFrequency,
 } from '../utils/frequencyUtils';
+import { SegmentedPillControl } from './MotionNavPrimitives';
 
 const QUICK_REFS = [432, 440, 442];
 
@@ -235,26 +236,19 @@ const StringMatrix = ({
             </div>
 
             <div className="p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-3.5">
-              <div className="grid grid-cols-3 gap-2">
-                {QUICK_REFS.map((freq) => {
-                  const active = refFrequency === freq;
-                  return (
-                    <button
-                      key={freq}
-                      type="button"
-                      onClick={() => onChangeRefFrequency(freq)}
-                      aria-pressed={active}
-                      className={`min-h-[42px] sm:min-h-[42px] py-2 px-3 rounded-[2px] border font-mono text-xs font-semibold tabular-nums active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-[0_2px_12px_rgba(34,211,238,0.25)]'
-                          : 'bg-white/[0.06] text-slate-200 border-white/14 hover:bg-white/[0.12]'
-                      }`}
-                    >
-                      {freq} Hz
-                    </button>
-                  );
-                })}
-              </div>
+              <SegmentedPillControl
+                ariaLabel="A4 Calibration Presets"
+                items={QUICK_REFS.map((freq) => ({
+                  id: freq,
+                  label: `${freq} Hz`,
+                }))}
+                value={refFrequency}
+                onChange={onChangeRefFrequency}
+                variant="cyan"
+                responsiveGridCols="grid-cols-3"
+                className="w-full"
+                buttonClassName="min-h-[40px] tabular-nums"
+              />
 
               {/* Stepper with prominent live center Hz readout */}
               <div className="flex items-center justify-between gap-2 glass-recessed rounded-[3px] p-1.5 sm:p-2 border border-white/12">

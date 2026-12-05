@@ -9,6 +9,7 @@ import {
   MIN_BPM,
   TIME_SIGNATURES,
 } from '../utils/metronome';
+import { SegmentedPillControl } from './MotionNavPrimitives';
 
 const PracticeMetronomeBar = ({
   bpm: controlledBpm,
@@ -239,30 +240,20 @@ const PracticeMetronomeBar = ({
 
         {/* Right: Time Signatures + Start/Stop + Favorites & Sequencer Toggles */}
         <div className="flex flex-wrap items-center justify-between lg:justify-end gap-1.5 sm:gap-2 w-full xl:w-auto shrink-0">
-          <div
-            role="group"
-            aria-label="Metronome Time Signature"
-            className="flex-1 sm:flex-none grid grid-cols-4 sm:flex items-center gap-0.5 sm:gap-1 glass-recessed rounded-[3px] p-1"
-          >
-            {TIME_SIGNATURES.map((ts) => {
-              const active = ts.id === timeSigId;
-              return (
-                <button
-                  key={ts.id}
-                  type="button"
-                  onClick={() => setTimeSigId(ts.id)}
-                  aria-pressed={active}
-                  className={`min-h-[40px] sm:min-h-[34px] px-1.5 sm:px-2 py-1 rounded-[2px] font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-white/20 text-white'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {ts.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedPillControl
+            ariaLabel="Metronome Time Signature"
+            items={TIME_SIGNATURES.map((ts) => ({
+              id: ts.id,
+              label: ts.label,
+            }))}
+            value={timeSigId}
+            onChange={setTimeSigId}
+            variant="subtle"
+            size="xs"
+            responsiveGridCols="grid-cols-4 sm:inline-flex"
+            className="flex-1 sm:flex-none"
+            buttonClassName="min-h-[40px] sm:min-h-[34px] px-1.5 sm:px-2.5"
+          />
 
           <button
             type="button"

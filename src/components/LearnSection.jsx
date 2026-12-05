@@ -51,11 +51,17 @@ import FavoriteChordsTray from './FavoriteChordsTray';
 import CustomProgressionSequencer from './CustomProgressionSequencer';
 import TheoryGuidesSection from './TheoryGuidesSection';
 import FretboardGameSection from './FretboardGameSection';
+import {
+  ConnectedFolderPanel,
+  ConnectedFolderTabs,
+  SegmentedPillControl,
+  UnderlineHoverTabs,
+} from './MotionNavPrimitives';
 
 const LEARN_TABS = [
   { id: 'chords', label: 'Chords' },
   { id: 'scales', label: 'Scales' },
-  { id: 'progressions', label: 'Progressions & Intervals' },
+  { id: 'progressions', label: 'Progressions & Intervals', mobileLabel: 'Progressions' },
   { id: 'theory', label: 'Theory & Guides' },
   { id: 'fretgame', label: 'Fretboard Game' },
 ];
@@ -1332,12 +1338,17 @@ const LearnSection = ({
     onUpdateLearn({ rootPc: nextPc });
   };
 
+  const activeTabIndex = Math.max(
+    0,
+    LEARN_TABS.findIndex((t) => t.id === activeTab)
+  );
+
   return (
-    <div className="flex flex-col gap-4 sm:gap-6">
-      {/* Dynamic Root Note & Sub-Module Toolbar */}
+    <div className="flex flex-col gap-3.5 sm:gap-4">
+      {/* Compact Header & Instrument Switcher */}
       <section
         aria-label="Learn Root Note and Section Selector"
-        className="glass-panel rounded-[4px] p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-4"
+        className="glass-panel rounded-[8px] p-3.5 sm:px-5 sm:py-4 flex flex-col gap-3"
       >
         {canGoBack && prevLabel && (
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
@@ -1356,216 +1367,177 @@ const LearnSection = ({
           </div>
         )}
 
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display font-bold text-lg sm:text-2xl text-white headline-balance">
-                Interactive Theory &amp; {instrumentMeta.label} Fretboard Lab
-              </h1>
-              <p className="hidden sm:block mt-0.5 font-sans text-xs sm:text-sm text-slate-300">
-                Switch between Guitar, Bass, and Ukulele or pick any root note to transpose all chord diagrams, scale shapes, and progressions.
-              </p>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Learn Instrument Selector"
-              className="grid grid-cols-3 sm:inline-flex items-center gap-1 glass-recessed rounded-[3px] p-1 shrink-0 w-full md:w-auto"
-            >
-              {INSTRUMENTS.map((inst) => {
-                const active = instrument === inst.id;
-                return (
-                  <button
-                    key={inst.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      if (inst.id !== instrument) {
-                        stopPlaybackState();
-                        if (onSelectInstrument) onSelectInstrument(inst.id);
-                      }
-                    }}
-                    className={`min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap shrink-0 flex items-center justify-center active:scale-[0.97] transition-transform duration-100 cursor-pointer ${
-                      active
-                        ? 'bg-cyan-400 text-slate-950 shadow-[0_4px_14px_rgba(34,211,238,0.28)]'
-                        : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    {inst.label}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display font-bold text-lg sm:text-2xl text-white headline-balance">
+              Interactive Theory &amp; {instrumentMeta.label} Fretboard Lab
+            </h1>
+            <p className="hidden sm:block mt-0.5 font-sans text-xs sm:text-sm text-slate-300">
+              Switch between Guitar, Bass, and Ukulele or pick any root note to transpose all chord diagrams, scale shapes, and progressions.
+            </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Learn Sections"
-            className="grid grid-cols-2 sm:flex sm:flex-wrap lg:grid lg:grid-cols-5 items-center gap-1 sm:gap-1.5 glass-recessed rounded-[3px] p-1 w-full"
-          >
-            {LEARN_TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    if (tab.id !== activeTab) {
-                      stopPlaybackState();
-                      onUpdateLearn({ tab: tab.id, familyModalTarget: null });
-                    }
-                  }}
-                  className={`min-h-[40px] px-2 sm:px-3 py-1.5 rounded-[2px] font-mono text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center active:scale-[0.97] transition-transform duration-100 cursor-pointer ${
-                    tab.id === 'fretgame' ? 'col-span-2 sm:col-span-1' : ''
-                  } ${
-                    active
-                      ? 'bg-cyan-400 text-slate-950 shadow-[0_4px_14px_rgba(34,211,238,0.28)]'
-                      : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {tab.id === 'progressions' ? (
-                    <>
-                      <span className="sm:hidden">Progressions</span>
-                      <span className="hidden sm:inline">{tab.label}</span>
-                    </>
-                  ) : (
-                    tab.label
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedPillControl
+            ariaLabel="Learn Instrument Selector"
+            items={INSTRUMENTS.map((inst) => ({
+              id: inst.id,
+              label: inst.label,
+            }))}
+            value={instrument}
+            onChange={(nextInst) => {
+              if (nextInst !== instrument) {
+                stopPlaybackState();
+                if (onSelectInstrument) onSelectInstrument(nextInst);
+              }
+            }}
+            variant="cyan"
+            responsiveGridCols="grid-cols-3 sm:inline-flex"
+            className="shrink-0 w-full md:w-auto"
+          />
         </div>
-
-        {/* All 12 Chromatic Root Notes (hidden during Fretboard Game so guess pad isn't confused) */}
-        {activeTab !== 'fretgame' && (
-          <div className="flex flex-col gap-1.5 sm:gap-2">
-            <div className="flex items-center justify-between gap-2 font-mono text-[11px] sm:text-xs text-slate-300">
-              <span className="shrink-0">Root Note</span>
-              <span className="text-cyan-300 font-semibold truncate text-right">
-                {selectedRootName} · {instrumentMeta.shortLabel} ({refFrequency} Hz)
-              </span>
-            </div>
-            <div
-              role="group"
-              aria-label="Root Note Selector"
-              className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-6 lg:grid-cols-12 gap-1.5 py-0.5 pr-0.5 sm:py-0 sm:pr-0"
-            >
-              {CHROMATIC_NOTES.map((note) => {
-                const active = rootPc === note.index;
-                return (
-                  <button
-                    key={note.index}
-                    type="button"
-                    onClick={() => handleSelectRoot(note.index)}
-                    aria-pressed={active}
-                    className={`min-h-[44px] min-w-[56px] sm:min-w-0 shrink-0 px-2.5 sm:px-2 py-2 rounded-[2px] border font-mono text-xs font-semibold active:scale-[0.96] transition-transform duration-100 whitespace-nowrap cursor-pointer ${
-                      active
-                        ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-[0_4px_16px_rgba(34,211,238,0.3)]'
-                        : 'bg-white/[0.06] text-slate-200 border-white/12 hover:bg-white/[0.14]'
-                    }`}
-                  >
-                    {note.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </section>
 
-      {/* Practice Metronome + Saved Favorite Chords + Custom Sequencer Dock */}
-      {activeTab !== 'fretgame' && (
-        <>
-          <PracticeMetronomeBar
-            bpm={metroBpm}
-            onBpmChange={setMetroBpm}
-            timeSigId={metroTimeSigId}
-            onTimeSigChange={setMetroTimeSigId}
-            isPlaying={isMetroPlaying}
-            onPlayingChange={(nextMetro) => {
-              if (nextMetro) {
-                setIsSeqPlaying(false);
-                setActiveSeqState(null);
-              }
-              setIsMetroPlaying(nextMetro);
-            }}
-            favoritesCount={favorites.length}
-            showFavoritesTray={showFavoritesTray}
-            onToggleFavoritesTray={() => setShowFavoritesTray((prev) => !prev)}
-            sequenceCount={customSequence.length}
-            showSequencer={showSequencer}
-            onToggleSequencer={() => setShowSequencer((prev) => !prev)}
-          />
+      {/* Connected Folder-Style Main Section Tabs + Main Content Panel */}
+      <div className="flex flex-col">
+        <ConnectedFolderTabs
+          ariaLabel="Learn Sections"
+          items={LEARN_TABS}
+          value={activeTab}
+          onChange={(nextTab) => {
+            if (nextTab !== activeTab) {
+              stopPlaybackState();
+              onUpdateLearn({ tab: nextTab, familyModalTarget: null });
+            }
+          }}
+        />
 
-          {showFavoritesTray && (
-            <FavoriteChordsTray
-              favorites={favorites}
-              currentInstrument={instrument}
-              labelMode={chordLabelMode}
-              playMode={chordPlayMode}
-              refFrequency={refFrequency}
-              activeStrumId={activeStrumId}
-              onPlayChord={handlePlayFavoriteChord}
-              onAddToSequence={handleAddFavoriteToSequence}
-              onQueueAllFavorites={handleQueueAllFavoritesToSequence}
-              onRemoveFavorite={handleRemoveFavorite}
-              onClearAll={handleClearFavorites}
-              onInspectFavorite={handleInspectFavorite}
-              onClose={() => setShowFavoritesTray(false)}
-            />
-          )}
+        <ConnectedFolderPanel
+          activeIndex={activeTabIndex}
+          className="p-3.5 sm:p-5 flex flex-col gap-4 sm:gap-5"
+        >
+          {/* All 12 Chromatic Root Notes + Practice Metronome Dock (hidden during Fretboard Game) */}
+          {activeTab !== 'fretgame' && (
+            <div className="flex flex-col gap-3.5 pb-4 border-b border-white/10">
+              <div className="flex flex-col gap-1.5 sm:gap-2">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] sm:text-xs text-slate-300">
+                  <span className="shrink-0">Root Note</span>
+                  <span className="text-cyan-300 font-semibold truncate text-right">
+                    {selectedRootName} · {instrumentMeta.shortLabel} ({refFrequency} Hz)
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Root Note Selector"
+                  className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-6 lg:grid-cols-12 gap-1.5 py-0.5 pr-0.5 sm:py-0 sm:pr-0"
+                >
+                  {CHROMATIC_NOTES.map((note) => {
+                    const active = rootPc === note.index;
+                    return (
+                      <button
+                        key={note.index}
+                        type="button"
+                        onClick={() => handleSelectRoot(note.index)}
+                        aria-pressed={active}
+                        className={`min-h-[42px] min-w-[54px] sm:min-w-0 shrink-0 px-2.5 sm:px-2 py-1.5 rounded-[4px] border font-mono text-xs font-semibold active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-[0_4px_14px_rgba(34,211,238,0.28)]'
+                            : 'bg-white/[0.05] text-slate-200 border-white/12 hover:bg-white/[0.12]'
+                        }`}
+                      >
+                        {note.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-          {showSequencer && (
-            <CustomProgressionSequencer
-              steps={customSequence}
-              favorites={favorites}
-              bpm={metroBpm}
-              defaultStepBeats={defaultStepBeats}
-              playMode={chordPlayMode}
-              rhythmId={seqRhythmId}
-              withClick={seqWithClick}
-              loop={seqLoop}
-              isPlaying={isSeqPlaying}
-              activeState={activeSeqState}
-              labelMode={chordLabelMode}
-              refFrequency={refFrequency}
-              onBpmChange={setMetroBpm}
-              onTogglePlay={handleToggleSequencePlay}
-              onToggleWithClick={() => setSeqWithClick((prev) => !prev)}
-              onToggleLoop={() => setSeqLoop((prev) => !prev)}
-              onChangePlayMode={(nextMode) => {
-                if (chordPlayMode !== nextMode) {
-                  onUpdateLearn({ chordPlayMode: nextMode }, { replace: true });
-                }
-              }}
-              onChangeRhythm={handleChangeSequenceRhythm}
-              onChangeStepRhythm={handleChangeSequenceStepRhythm}
-              onOpenRhythmGuide={handleOpenRhythmGuide}
-              onAddFavoriteStep={handleAddFavoriteToSequence}
-              onQueueAllFavorites={() => handleQueueAllFavoritesToSequence(favorites)}
-              onRemoveStep={handleRemoveSequenceStep}
-              onMoveStep={handleMoveSequenceStep}
-              onDuplicateStep={handleDuplicateSequenceStep}
-              onChangeStepBeats={handleChangeSequenceStepBeats}
-              onClearSequence={handleClearSequence}
-              onPreviewStep={handlePreviewSequenceStep}
-              onBrowseChords={() =>
-                onUpdateLearn({ tab: 'chords', chordQuery: '', familyModalTarget: null })
-              }
-              onClose={() => setShowSequencer(false)}
-            />
+              <PracticeMetronomeBar
+                bpm={metroBpm}
+                onBpmChange={setMetroBpm}
+                timeSigId={metroTimeSigId}
+                onTimeSigChange={setMetroTimeSigId}
+                isPlaying={isMetroPlaying}
+                onPlayingChange={(nextMetro) => {
+                  if (nextMetro) {
+                    setIsSeqPlaying(false);
+                    setActiveSeqState(null);
+                  }
+                  setIsMetroPlaying(nextMetro);
+                }}
+                favoritesCount={favorites.length}
+                showFavoritesTray={showFavoritesTray}
+                onToggleFavoritesTray={() => setShowFavoritesTray((prev) => !prev)}
+                sequenceCount={customSequence.length}
+                showSequencer={showSequencer}
+                onToggleSequencer={() => setShowSequencer((prev) => !prev)}
+              />
+
+              {showFavoritesTray && (
+                <FavoriteChordsTray
+                  favorites={favorites}
+                  currentInstrument={instrument}
+                  labelMode={chordLabelMode}
+                  playMode={chordPlayMode}
+                  refFrequency={refFrequency}
+                  activeStrumId={activeStrumId}
+                  onPlayChord={handlePlayFavoriteChord}
+                  onAddToSequence={handleAddFavoriteToSequence}
+                  onQueueAllFavorites={handleQueueAllFavoritesToSequence}
+                  onRemoveFavorite={handleRemoveFavorite}
+                  onClearAll={handleClearFavorites}
+                  onInspectFavorite={handleInspectFavorite}
+                  onClose={() => setShowFavoritesTray(false)}
+                />
+              )}
+
+              {showSequencer && (
+                <CustomProgressionSequencer
+                  steps={customSequence}
+                  favorites={favorites}
+                  bpm={metroBpm}
+                  defaultStepBeats={defaultStepBeats}
+                  playMode={chordPlayMode}
+                  rhythmId={seqRhythmId}
+                  withClick={seqWithClick}
+                  loop={seqLoop}
+                  isPlaying={isSeqPlaying}
+                  activeState={activeSeqState}
+                  labelMode={chordLabelMode}
+                  refFrequency={refFrequency}
+                  onBpmChange={setMetroBpm}
+                  onTogglePlay={handleToggleSequencePlay}
+                  onToggleWithClick={() => setSeqWithClick((prev) => !prev)}
+                  onToggleLoop={() => setSeqLoop((prev) => !prev)}
+                  onChangePlayMode={(nextMode) => {
+                    if (chordPlayMode !== nextMode) {
+                      onUpdateLearn({ chordPlayMode: nextMode }, { replace: true });
+                    }
+                  }}
+                  onChangeRhythm={handleChangeSequenceRhythm}
+                  onChangeStepRhythm={handleChangeSequenceStepRhythm}
+                  onOpenRhythmGuide={handleOpenRhythmGuide}
+                  onAddFavoriteStep={handleAddFavoriteToSequence}
+                  onQueueAllFavorites={() => handleQueueAllFavoritesToSequence(favorites)}
+                  onRemoveStep={handleRemoveSequenceStep}
+                  onMoveStep={handleMoveSequenceStep}
+                  onDuplicateStep={handleDuplicateSequenceStep}
+                  onChangeStepBeats={handleChangeSequenceStepBeats}
+                  onClearSequence={handleClearSequence}
+                  onPreviewStep={handlePreviewSequenceStep}
+                  onBrowseChords={() =>
+                    onUpdateLearn({ tab: 'chords', chordQuery: '', familyModalTarget: null })
+                  }
+                  onClose={() => setShowSequencer(false)}
+                />
+              )}
+            </div>
           )}
-        </>
-      )}
 
       {/* TAB 1: CHORD LIBRARY & DIAGRAM LOOKUP */}
       {activeTab === 'chords' && (
         <section aria-label="Chord Diagrams Library" className="flex flex-col gap-4">
           {/* Chord Diagram Search Bar */}
-          <div className="glass-panel rounded-[4px] p-4 sm:p-5 flex flex-col gap-3">
+          <div className="glass-recessed rounded-[8px] p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label
                 htmlFor="chord-diagram-search"
@@ -1631,79 +1603,37 @@ const LearnSection = ({
               </div>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 shrink-0">
-                <div
-                  role="group"
-                  aria-label="Chord Playback Style"
-                  className="grid grid-cols-2 sm:flex items-center gap-1 glass-recessed rounded-[3px] p-1"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordPlayMode !== 'strum') {
-                        onUpdateLearn({ chordPlayMode: 'strum' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordPlayMode === 'strum'}
-                    className={`min-h-[40px] sm:min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordPlayMode === 'strum'
-                        ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Strum
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordPlayMode !== 'arpeggio') {
-                        onUpdateLearn({ chordPlayMode: 'arpeggio' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordPlayMode === 'arpeggio'}
-                    className={`min-h-[40px] sm:min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordPlayMode === 'arpeggio'
-                        ? 'bg-cyan-400 text-slate-950 shadow-[0_2px_10px_rgba(34,211,238,0.28)]'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Pluck / Arp
-                  </button>
-                </div>
+                <SegmentedPillControl
+                  ariaLabel="Chord Playback Style"
+                  items={[
+                    { id: 'strum', label: 'Strum' },
+                    { id: 'arpeggio', label: 'Pluck / Arp' },
+                  ]}
+                  value={chordPlayMode}
+                  onChange={(nextMode) => {
+                    if (chordPlayMode !== nextMode) {
+                      onUpdateLearn({ chordPlayMode: nextMode }, { replace: true });
+                    }
+                  }}
+                  variant="cyan"
+                  responsiveGridCols="grid-cols-2 sm:inline-flex"
+                />
 
-                <div className="grid grid-cols-2 sm:flex items-center gap-1.5 glass-recessed rounded-[3px] p-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordLabelMode !== 'fingers') {
-                        onUpdateLearn({ chordLabelMode: 'fingers' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordLabelMode === 'fingers'}
-                    className={`min-h-[40px] sm:min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordLabelMode === 'fingers'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Fingers
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordLabelMode !== 'notes') {
-                        onUpdateLearn({ chordLabelMode: 'notes' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordLabelMode === 'notes'}
-                    className={`min-h-[40px] sm:min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordLabelMode === 'notes'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Note Names
-                  </button>
-                </div>
+                <SegmentedPillControl
+                  ariaLabel="Chord Diagram Labels"
+                  items={[
+                    { id: 'fingers', label: 'Fingers' },
+                    { id: 'notes', label: 'Note Names' },
+                  ]}
+                  value={chordLabelMode}
+                  onChange={(nextLabel) => {
+                    if (chordLabelMode !== nextLabel) {
+                      onUpdateLearn({ chordLabelMode: nextLabel }, { replace: true });
+                    }
+                  }}
+                  variant="subtle"
+                  responsiveGridCols="grid-cols-2 sm:inline-flex"
+                />
               </div>
             </div>
 
@@ -1830,35 +1760,28 @@ const LearnSection = ({
             )
           ) : (
             <>
-              <div className="glass-panel rounded-[4px] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-0.5 pr-0.5 sm:py-0 sm:pr-0">
-                  {CHORD_CATEGORIES.map((cat) => {
-                    const active = chordCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => {
-                          if (chordCategory !== cat) {
-                            onUpdateLearn({ chordCategory: cat }, { replace: true });
-                          }
-                        }}
-                        aria-pressed={active}
-                        className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-white/20 text-white border-white/30'
-                            : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.1]'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
+              <div className="glass-recessed rounded-[8px] p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                  <UnderlineHoverTabs
+                    ariaLabel="Filter Chord Categories"
+                    role="group"
+                    items={CHORD_CATEGORIES.map((cat) => ({
+                      id: cat,
+                      label: cat,
+                    }))}
+                    value={chordCategory}
+                    onChange={(cat) => {
+                      if (chordCategory !== cat) {
+                        onUpdateLearn({ chordCategory: cat }, { replace: true });
+                      }
+                    }}
+                    className="min-w-0 flex-1 sm:flex-initial"
+                  />
                   <button
                     type="button"
                     onClick={() => setShowFavoritesTray((prev) => !prev)}
                     aria-pressed={showFavoritesTray}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-[4px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                       showFavoritesTray
                         ? 'bg-amber-400/20 text-amber-200 border-amber-300/45'
                         : 'bg-white/[0.04] text-amber-200/90 border-amber-300/20 hover:bg-amber-400/12'
@@ -1868,7 +1791,7 @@ const LearnSection = ({
                     <span>Favorites ({favorites.length})</span>
                   </button>
                 </div>
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-slate-400 shrink-0">
                   Showing {filteredChords.length} {instrumentMeta.label} {selectedRootName} diagrams
                   {instrument === 'bass' ? ' · Simple Root + Expandable Variations' : ''}
                 </span>
@@ -2031,68 +1954,39 @@ const LearnSection = ({
                   {isPlayingScale ? 'Stop Scale' : 'Play Ascending Scale'}
                 </button>
 
-                <div className="flex items-center gap-1 glass-recessed rounded-[3px] p-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (scaleLabelMode !== 'notes') {
-                        onUpdateLearn({ scaleLabelMode: 'notes' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={scaleLabelMode === 'notes'}
-                    className={`min-h-[36px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      scaleLabelMode === 'notes'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Notes
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (scaleLabelMode !== 'degrees') {
-                        onUpdateLearn({ scaleLabelMode: 'degrees' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={scaleLabelMode === 'degrees'}
-                    className={`min-h-[36px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      scaleLabelMode === 'degrees'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Degrees
-                  </button>
-                </div>
+                <SegmentedPillControl
+                  ariaLabel="Scale Label Mode"
+                  items={[
+                    { id: 'notes', label: 'Notes' },
+                    { id: 'degrees', label: 'Degrees' },
+                  ]}
+                  value={scaleLabelMode}
+                  onChange={(nextLabel) => {
+                    if (scaleLabelMode !== nextLabel) {
+                      onUpdateLearn({ scaleLabelMode: nextLabel }, { replace: true });
+                    }
+                  }}
+                  variant="subtle"
+                  size="sm"
+                />
               </div>
             </div>
 
-            {/* Scale Quality Buttons */}
-            <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-0.5 pr-0.5 sm:py-0 sm:pr-0">
-              {SCALE_DEFINITIONS.map((sc) => {
-                const active = sc.id === scaleId;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => {
-                      if (sc.id === scaleId) return;
-                      stopPlaybackState();
-                      onUpdateLearn({ scaleId: sc.id });
-                    }}
-                    aria-pressed={active}
-                    className={`min-h-[42px] px-3.5 py-2 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white border-white/35'
-                        : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.1]'
-                    }`}
-                  >
-                    {sc.name}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Scale Quality Tabs */}
+            <UnderlineHoverTabs
+              ariaLabel="Scale Qualities"
+              role="group"
+              items={SCALE_DEFINITIONS.map((sc) => ({
+                id: sc.id,
+                label: sc.name,
+              }))}
+              value={scaleId}
+              onChange={(nextScaleId) => {
+                if (nextScaleId === scaleId) return;
+                stopPlaybackState();
+                onUpdateLearn({ scaleId: nextScaleId });
+              }}
+            />
 
             {/* Scale Degrees & Notes Strip */}
             <div className="grid grid-cols-5 sm:grid-cols-7 gap-2">
@@ -2343,44 +2237,21 @@ const LearnSection = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div
-                  role="group"
-                  aria-label="Progression Playback Style"
-                  className="flex items-center gap-1 glass-recessed rounded-[3px] p-1"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordPlayMode !== 'strum') {
-                        onUpdateLearn({ chordPlayMode: 'strum' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordPlayMode === 'strum'}
-                    className={`min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordPlayMode === 'strum'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Strum
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (chordPlayMode !== 'arpeggio') {
-                        onUpdateLearn({ chordPlayMode: 'arpeggio' }, { replace: true });
-                      }
-                    }}
-                    aria-pressed={chordPlayMode === 'arpeggio'}
-                    className={`min-h-[38px] px-3 py-1 rounded-[2px] font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      chordPlayMode === 'arpeggio'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Pluck / Arp
-                  </button>
-                </div>
+                <SegmentedPillControl
+                  ariaLabel="Progression Playback Style"
+                  items={[
+                    { id: 'strum', label: 'Strum' },
+                    { id: 'arpeggio', label: 'Pluck / Arp' },
+                  ]}
+                  value={chordPlayMode}
+                  onChange={(nextMode) => {
+                    if (chordPlayMode !== nextMode) {
+                      onUpdateLearn({ chordPlayMode: nextMode }, { replace: true });
+                    }
+                  }}
+                  variant="subtle"
+                  size="sm"
+                />
 
                 <button
                   type="button"
@@ -2421,30 +2292,20 @@ const LearnSection = ({
               })}
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-0.5 pr-0.5 sm:py-0 sm:pr-0">
-              {PROGRESSION_TEMPLATES.map((tpl) => {
-                const active = tpl.id === progressionId;
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => {
-                      if (tpl.id === progressionId) return;
-                      stopPlaybackState();
-                      onUpdateLearn({ progressionId: tpl.id });
-                    }}
-                    aria-pressed={active}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-white/20 text-white border-white/30'
-                        : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.1]'
-                    }`}
-                  >
-                    {tpl.name}
-                  </button>
-                );
-              })}
-            </div>
+            <UnderlineHoverTabs
+              ariaLabel="Progression Templates"
+              role="group"
+              items={PROGRESSION_TEMPLATES.map((tpl) => ({
+                id: tpl.id,
+                label: tpl.name,
+              }))}
+              value={progressionId}
+              onChange={(nextId) => {
+                if (nextId === progressionId) return;
+                stopPlaybackState();
+                onUpdateLearn({ progressionId: nextId });
+              }}
+            />
 
             <div
               className={`grid grid-cols-2 ${
@@ -2668,6 +2529,8 @@ const LearnSection = ({
           refFrequency={refFrequency}
         />
       )}
+        </ConnectedFolderPanel>
+      </div>
 
       <ChordFamilyModal
         target={familyModalTarget}

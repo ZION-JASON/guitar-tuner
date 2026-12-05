@@ -301,6 +301,87 @@ html[data-theme="pixel"] .pixel-ruler-track {
   );
 }
 
+/* ============================================================================
+   MOTION UI & CONNECTED FOLDER-STYLE TABS
+   ============================================================================ */
+.folder-panel {
+  background: linear-gradient(180deg, #131c2e 0%, #0b111e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+}
+
+.folder-tab-active {
+  background: #131c2e;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 0;
+}
+
+.folder-hover-tab {
+  background: rgba(34, 211, 238, 0.08);
+  border-top: 1px solid rgba(103, 232, 249, 0.24);
+  border-left: 1px solid rgba(103, 232, 249, 0.2);
+  border-right: 1px solid rgba(103, 232, 249, 0.2);
+}
+
+.folder-fillet-fill {
+  fill: #131c2e;
+}
+
+.folder-fillet-stroke {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="pixel"] .folder-fillet {
+  display: none;
+}
+
+html[data-theme="pixel"] .folder-panel {
+  background: #12182b;
+  border: 2px solid #3c4f78;
+  box-shadow:
+    4px 4px 0 #02040a,
+    inset -2px -2px 0 rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme="pixel"] .folder-tab-active {
+  background: #12182b;
+  border-top: 2px solid #3c4f78;
+  border-left: 2px solid #3c4f78;
+  border-right: 2px solid #3c4f78;
+  border-bottom: 0;
+  margin-bottom: -2px;
+  padding-bottom: 12px;
+  box-shadow: none !important;
+}
+
+html[data-theme="pixel"] .folder-hover-tab {
+  background: rgba(34, 211, 238, 0.12);
+  border-top: 2px solid #22d3ee;
+  border-left: 2px solid #22d3ee;
+  border-right: 2px solid #22d3ee;
+}
+
+html[data-theme="pixel"] .motion-pill-track button:not(:disabled):active {
+  transform: none;
+  box-shadow: none !important;
+}
+
+html[data-theme="pixel"] .motion-pill-cyan {
+  box-shadow: 2px 2px 0 #02040a;
+}
+
+html[data-theme="pixel"] .motion-pill-subtle {
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 2px 2px 0 #02040a;
+}
+
+html[data-theme="pixel"] .motion-sidebar-active {
+  border-width: 2px;
+  border-color: #38bdf8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
