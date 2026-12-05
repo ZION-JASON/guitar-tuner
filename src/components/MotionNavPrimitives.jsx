@@ -28,7 +28,7 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-const MOTION_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const MOTION_CURVE = 'cubic-bezier(0.19, 1, 0.22, 1)';
 
 function useContainerResizeSync(containerRef, callback) {
   useEffect(() => {
@@ -58,11 +58,11 @@ function ConcaveFolderFillet({ side }) {
       {isLeft ? (
         <>
           <path
-            d="M 11 0 L 10.5 0 A 9.5 9.5 0 0 1 1 9.5 L 0 9.5 L 0 10 L 11 10 Z"
+            d="M 11 0 L 10.5 0 C 10.5 6.2, 6.2 9.5, 0 9.5 L 0 10 L 11 10 Z"
             className="folder-fillet-fill"
           />
           <path
-            d="M 10.5 0 A 9.5 9.5 0 0 1 1 9.5 L 0 9.5"
+            d="M 10.5 0 C 10.5 6.2, 6.2 9.5, 0 9.5"
             fill="none"
             className="folder-fillet-stroke"
             strokeWidth="1"
@@ -71,11 +71,11 @@ function ConcaveFolderFillet({ side }) {
       ) : (
         <>
           <path
-            d="M 0 0 L 0.5 0 A 9.5 9.5 0 0 0 10 9.5 L 11 9.5 L 11 10 L 0 10 Z"
+            d="M 0 0 L 0.5 0 C 0.5 6.2, 4.8 9.5, 11 9.5 L 11 10 L 0 10 Z"
             className="folder-fillet-fill"
           />
           <path
-            d="M 0.5 0 A 9.5 9.5 0 0 0 10 9.5 L 11 9.5"
+            d="M 0.5 0 C 0.5 6.2, 4.8 9.5, 11 9.5"
             fill="none"
             className="folder-fillet-stroke"
             strokeWidth="1"
@@ -131,10 +131,10 @@ export const SegmentedPillControl = ({
 
   const sizeClass =
     size === 'xs'
-      ? 'min-h-[34px] px-2 py-1 text-[11px]'
+      ? 'min-h-[38px] sm:min-h-[34px] px-2 py-1 text-[11px]'
       : size === 'sm'
-        ? 'min-h-[36px] px-2.5 sm:px-3 py-1 text-xs'
-        : 'min-h-[38px] px-3 sm:px-3.5 py-1.5 text-xs';
+        ? 'min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 py-1 text-xs'
+        : 'min-h-[44px] sm:min-h-[38px] px-3 sm:px-3.5 py-1.5 text-xs';
 
   const containerLayout = responsiveGridCols
     ? `grid ${responsiveGridCols}`
@@ -151,13 +151,13 @@ export const SegmentedPillControl = ({
       role={role}
       aria-label={ariaLabel}
       onMouseLeave={() => setHoveredIdx(-1)}
-      className={`motion-pill-track relative ${containerLayout} items-center gap-1 glass-recessed rounded-[8px] p-1 ${className}`}
+      className={`motion-pill-track relative ${containerLayout} items-center gap-1 glass-recessed rounded-[12px] p-1 ${className}`}
     >
-      {/* Smoothly gliding & width-morphing background pill */}
+      {/* Slowly gliding & width-morphing background squircle pill */}
       {activeBox && (
         <span
           aria-hidden="true"
-          className={`motion-pill-indicator pointer-events-none absolute top-0 left-0 rounded-[6px] z-0 ${pillColorClass}`}
+          className={`motion-pill-indicator pointer-events-none absolute top-0 left-0 rounded-[9px] z-0 ${pillColorClass}`}
           style={{
             width: `${activeBox.width}px`,
             height: `${activeBox.height}px`,
@@ -165,7 +165,7 @@ export const SegmentedPillControl = ({
             transition:
               !readyForTransitionRef.current || reducedMotion
                 ? 'none'
-                : `transform 260ms ${MOTION_CURVE}, width 260ms ${MOTION_CURVE}, height 260ms ${MOTION_CURVE}`,
+                : `transform 520ms ${MOTION_CURVE}, width 520ms ${MOTION_CURVE}, height 520ms ${MOTION_CURVE}`,
           }}
         />
       )}
@@ -185,7 +185,7 @@ export const SegmentedPillControl = ({
             {idx > 0 && showDividers && (
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute -left-[2.5px] top-1/2 -translate-y-1/2 w-px h-4 bg-white/15 z-[1] transition-opacity duration-150 ${
+                className={`pointer-events-none absolute -left-[2.5px] top-1/2 -translate-y-1/2 w-px h-4 bg-white/15 z-[1] transition-opacity duration-300 ${
                   dividerVisible ? 'opacity-100' : 'opacity-0'
                 }`}
               />
@@ -205,7 +205,7 @@ export const SegmentedPillControl = ({
               onFocus={() => setHoveredIdx(idx)}
               onBlur={() => setHoveredIdx(-1)}
               {...stateProps}
-              className={`relative z-10 w-full ${sizeClass} rounded-[6px] font-mono font-semibold whitespace-nowrap inline-flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`relative z-10 w-full ${sizeClass} rounded-[9px] font-mono font-semibold whitespace-nowrap inline-flex items-center justify-center transition-colors duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 active
                   ? variant === 'cyan'
                     ? 'text-slate-950'
@@ -292,8 +292,8 @@ export const UnderlineHoverTabs = ({
 
   const sizeClass =
     size === 'sm'
-      ? 'min-h-[36px] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs'
-      : 'min-h-[40px] sm:min-h-[38px] px-3 sm:px-3.5 py-1.5 text-xs';
+      ? 'min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs sm:text-xs'
+      : 'min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 text-xs';
 
   const ContainerTag = role === 'navigation' ? 'nav' : 'div';
   const containerRoleProp = role === 'navigation' ? {} : { role };
@@ -303,7 +303,7 @@ export const UnderlineHoverTabs = ({
       ref={scrollRef}
       {...containerRoleProp}
       aria-label={ariaLabel}
-      className={`relative overflow-x-auto no-scrollbar ${
+      className={`relative overflow-x-auto touch-scroll-x no-scrollbar ${
         showBottomBorder ? 'border-b border-white/14' : ''
       } ${className}`}
     >
@@ -312,11 +312,11 @@ export const UnderlineHoverTabs = ({
         onMouseLeave={() => setHoveredId(null)}
         className={`relative inline-flex items-center gap-1 min-w-full pb-1.5 ${trackClassName}`}
       >
-        {/* Soft rounded hover pill gliding behind tabs and fading out on leave */}
+        {/* Soft squircle hover pill gliding slowly behind tabs and fading out on leave */}
         {hoverBox && (
           <span
             aria-hidden="true"
-            className="motion-hover-pill pointer-events-none absolute top-0 left-0 rounded-[6px] bg-white/[0.08] z-0"
+            className="motion-hover-pill pointer-events-none absolute top-0 left-0 rounded-[9px] bg-white/[0.08] z-0"
             style={{
               width: `${hoverBox.width}px`,
               height: `${hoverBox.height}px`,
@@ -325,23 +325,23 @@ export const UnderlineHoverTabs = ({
               transition:
                 !readyRef.current || reducedMotion
                   ? 'none'
-                  : `transform 220ms ${MOTION_CURVE}, width 220ms ${MOTION_CURVE}, opacity 160ms ease`,
+                  : `transform 420ms ${MOTION_CURVE}, width 420ms ${MOTION_CURVE}, height 420ms ${MOTION_CURVE}, opacity 280ms ease`,
             }}
           />
         )}
 
-        {/* Crisp sliding & resizing active underline bar */}
+        {/* Crisp slowly sliding & resizing active underline bar */}
         {activeBox && (
           <span
             aria-hidden="true"
-            className="motion-underline-bar pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-t-[1px] bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.45)] z-20"
+            className="motion-underline-bar pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-t-[2px] bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.45)] z-20"
             style={{
               width: `${activeBox.width}px`,
               transform: `translate3d(${activeBox.left}px, 0, 0)`,
               transition:
                 !readyRef.current || reducedMotion
                   ? 'none'
-                  : `transform 260ms ${MOTION_CURVE}, width 260ms ${MOTION_CURVE}`,
+                  : `transform 520ms ${MOTION_CURVE}, width 520ms ${MOTION_CURVE}`,
             }}
           />
         )}
@@ -369,7 +369,7 @@ export const UnderlineHoverTabs = ({
               onFocus={() => handleHoverEnter(item.id)}
               onBlur={() => setHoveredId(null)}
               {...stateProps}
-              className={`relative z-10 ${sizeClass} rounded-[6px] font-mono font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`relative z-10 ${sizeClass} rounded-[9px] font-mono font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition-colors duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 active ? 'text-cyan-200' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -529,26 +529,38 @@ export const ConnectedFolderTabs = ({
 
   const [hoveredId, setHoveredId] = useState(null);
   const [hoverBox, setHoverBox] = useState(null);
+  const [activeBox, setActiveBox] = useState(null);
 
   const activeIdx = normalizeSegmentedIndex(items, value);
   const activeItem = activeIdx >= 0 ? items[activeIdx] : null;
   const radiusState = getConnectedPanelRadiusState(activeIdx);
 
-  const measureHover = useCallback(() => {
-    if (!hoveredId || hoveredId === activeItem?.id) return;
-    const box = measureElementRelativeBox(tabRefs.current.get(hoveredId), stripRef.current);
-    if (box) setHoverBox(box);
+  const measureBoxes = useCallback(() => {
+    if (activeItem) {
+      setActiveBox(
+        measureElementRelativeBox(itemRefsGet(tabRefs.current, activeItem.id), stripRef.current)
+      );
+    } else {
+      setActiveBox(null);
+    }
+    if (hoveredId && hoveredId !== activeItem?.id) {
+      const box = measureElementRelativeBox(
+        itemRefsGet(tabRefs.current, hoveredId),
+        stripRef.current
+      );
+      if (box) setHoverBox(box);
+    }
   }, [hoveredId, activeItem?.id]);
 
   useLayoutEffect(() => {
-    measureHover();
+    measureBoxes();
     const rafId = requestAnimationFrame(() => {
       readyRef.current = true;
     });
     return () => cancelAnimationFrame(rafId);
-  }, [measureHover]);
+  }, [measureBoxes]);
 
-  useContainerResizeSync(stripRef, measureHover);
+  useContainerResizeSync(stripRef, measureBoxes);
 
   const handleTabHover = (id) => {
     if (id === activeItem?.id) {
@@ -556,37 +568,68 @@ export const ConnectedFolderTabs = ({
       return;
     }
     setHoveredId(id);
-    const box = measureElementRelativeBox(tabRefs.current.get(id), stripRef.current);
+    const box = measureElementRelativeBox(itemRefsGet(tabRefs.current, id), stripRef.current);
     if (box) setHoverBox(box);
   };
 
   const showRisingTab = hoveredId !== null && hoveredId !== activeItem?.id && hoverBox;
+  const enableMotion = readyRef.current && !reducedMotion;
 
   return (
-    <div className={`relative z-20 ${className}`}>
-      {/* Desktop: Connected Folder-Style Browser Tabs with Concave Bottom Fillets */}
+    <div className={`relative ${className}`}>
+      {/* Desktop: Connected Folder-Style Browser Tabs with Animated Gliding Backdrop & Concave Bottom Fillets */}
       <div
         ref={stripRef}
         role="tablist"
         aria-label={ariaLabel}
         onMouseLeave={() => setHoveredId(null)}
-        className="hidden sm:flex items-end gap-1 relative z-20 px-0"
+        className="hidden sm:flex items-end gap-1 relative px-0"
       >
-        {/* Rising tinted folder tab behind active tab (z-index strictly below active z-20) */}
+        {/* Rising tinted squircle folder tab behind panel (z-[5] < panel z-10) */}
         {hoverBox && (
           <span
             aria-hidden="true"
-            className="folder-hover-tab pointer-events-none absolute top-0 bottom-0 left-0 rounded-t-[10px] z-[12]"
+            className="folder-hover-tab pointer-events-none absolute top-0 -bottom-px left-0 rounded-t-[13px] z-[5]"
             style={{
               width: `${hoverBox.width}px`,
               opacity: showRisingTab ? 1 : 0,
-              transform: `translate3d(${hoverBox.left}px, ${showRisingTab ? '0px' : '6px'}, 0)`,
-              transition:
-                !readyRef.current || reducedMotion
-                  ? 'none'
-                  : `transform 220ms ${MOTION_CURVE}, width 220ms ${MOTION_CURVE}, opacity 160ms ease`,
+              transform: `translate3d(${hoverBox.left}px, ${showRisingTab ? '0px' : '7px'}, 0)`,
+              transition: !enableMotion
+                ? 'none'
+                : `transform 440ms ${MOTION_CURVE}, width 440ms ${MOTION_CURVE}, opacity 300ms ease`,
             }}
           />
+        )}
+
+        {/* Smoothly gliding & width-morphing active folder backdrop with concave fillets (z-20 > panel z-10) */}
+        {activeBox && (
+          <span
+            aria-hidden="true"
+            className="folder-active-backdrop pointer-events-none absolute top-0 -bottom-px left-0 rounded-t-[13px] z-20"
+            style={{
+              width: `${activeBox.width}px`,
+              height: `${activeBox.height + 1}px`,
+              transform: `translate3d(${activeBox.left}px, 0, 0)`,
+              transition: !enableMotion
+                ? 'none'
+                : `transform 520ms ${MOTION_CURVE}, width 520ms ${MOTION_CURVE}, height 520ms ${MOTION_CURVE}`,
+            }}
+          >
+            <span
+              className="pointer-events-none"
+              style={{
+                opacity: radiusState.showLeftFillet ? 1 : 0,
+                transition: !enableMotion
+                  ? 'none'
+                  : radiusState.showLeftFillet
+                    ? `opacity 320ms ${MOTION_CURVE} 100ms`
+                    : 'opacity 180ms ease',
+              }}
+            >
+              <ConcaveFolderFillet side="left" />
+            </span>
+            {radiusState.showRightFillet && <ConcaveFolderFillet side="right" />}
+          </span>
         )}
 
         {items.map((item) => {
@@ -605,25 +648,17 @@ export const ConnectedFolderTabs = ({
               onMouseEnter={() => handleTabHover(item.id)}
               onFocus={() => handleTabHover(item.id)}
               onBlur={() => setHoveredId(null)}
-              className={`relative min-h-[42px] px-4 py-2.5 rounded-t-[10px] font-mono text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition-colors duration-150 cursor-pointer ${
-                active
-                  ? 'folder-tab-active z-20 text-white -mb-px pb-[11px]'
-                  : 'z-[15] text-slate-300 hover:text-white border border-transparent'
+              className={`folder-tab-btn relative z-30 min-h-[42px] px-4 py-2.5 rounded-t-[13px] border border-transparent font-mono text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition-colors duration-300 cursor-pointer ${
+                active ? 'text-white' : 'text-slate-300 hover:text-white'
               }`}
             >
-              {active && radiusState.showLeftFillet && (
-                <ConcaveFolderFillet side="left" />
-              )}
               <span>{item.label}</span>
-              {active && radiusState.showRightFillet && (
-                <ConcaveFolderFillet side="right" />
-              )}
             </button>
           );
         })}
       </div>
 
-      {/* Mobile fallback: horizontal scrolling underline + hover-pill tabs */}
+      {/* Mobile fallback: smooth horizontal scrolling underline + hover-pill tabs */}
       <div className="sm:hidden mb-2">
         <UnderlineHoverTabs
           items={items.map((item) => ({
@@ -641,6 +676,10 @@ export const ConnectedFolderTabs = ({
   );
 };
 
+function itemRefsGet(map, id) {
+  return map.get(id);
+}
+
 export const ConnectedFolderPanel = ({
   activeIndex = 0,
   children,
@@ -654,7 +693,8 @@ export const ConnectedFolderPanel = ({
   return (
     <Tag
       aria-label={ariaLabel}
-      className={`folder-panel relative z-10 rounded-[14px] ${
+      data-panel-tl-square={panelTopLeftSquare ? 'true' : 'false'}
+      className={`folder-panel relative z-10 rounded-[18px] ${
         panelTopLeftSquare ? 'sm:rounded-tl-none' : ''
       } ${className}`}
     >

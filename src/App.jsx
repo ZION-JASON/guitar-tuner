@@ -197,7 +197,7 @@ function App() {
                   ? 'Pixel Theme Active · Click for Studio Theme'
                   : 'Switch to Pixelated 8-Bit Theme'
               }
-              className={`min-h-[34px] min-w-[34px] sm:min-h-[40px] sm:min-w-0 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-[2px] border font-mono text-[10px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-150 cursor-pointer ${
+              className={`min-h-[40px] min-w-[40px] sm:min-w-0 px-2 sm:px-3 py-1.5 rounded-[8px] border font-mono text-[10px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-200 cursor-pointer ${
                 isPixelTheme
                   ? 'bg-amber-400/20 text-amber-200 border-amber-300/60 hover:bg-amber-400/30'
                   : 'bg-white/[0.06] text-slate-200 border-white/16 hover:bg-white/[0.14]'
@@ -229,7 +229,7 @@ function App() {
               type="button"
               onClick={isListening ? stopTuner : startTuner}
               aria-label={isListening ? 'Stop microphone tuner' : 'Start microphone tuner'}
-              className={`min-h-[34px] sm:min-h-[40px] px-2 sm:px-4 py-1 sm:py-1.5 rounded-[2px] border font-mono text-[10px] sm:text-xs font-semibold tracking-wide active:scale-[0.98] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-150 cursor-pointer ${
+              className={`min-h-[40px] px-2.5 sm:px-4 py-1.5 rounded-[8px] border font-mono text-[11px] sm:text-xs font-semibold tracking-wide active:scale-[0.98] whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color] duration-200 cursor-pointer ${
                 isListening
                   ? 'bg-rose-500/20 text-rose-100 border-rose-400/55 hover:bg-rose-500/30'
                   : 'bg-white/[0.08] text-slate-100 border-white/18 hover:bg-white/[0.16]'
@@ -255,7 +255,7 @@ function App() {
       >
         {/* Instrument & Tuning Preset Workspace Bar (Tuner View) */}
         {activeView === 'tuner' && (
-          <div className="glass-panel rounded-[6px] p-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div className="glass-panel rounded-[14px] p-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
             <SegmentedPillControl
               ariaLabel="Instrument Selector"
               items={INSTRUMENTS.map((inst) => ({
@@ -322,7 +322,7 @@ function App() {
         )}
 
         {activeView === 'tuner' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+          <div key="view-tuner" className="animate-glass-enter grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
             <div className="lg:col-span-8">
               <TunerDisplay
                 data={displayData}
@@ -354,18 +354,20 @@ function App() {
             </div>
           </div>
         ) : (
-          <LearnSection
-            instrument={activeInstrument}
-            onSelectInstrument={selectInstrument}
-            refFrequency={refFrequency}
-            learnState={navState.learn}
-            onUpdateLearn={(learnPatch, options) =>
-              navigate({ learn: learnPatch }, options)
-            }
-            canGoBack={navState.stepIndex > 0}
-            prevLabel={navState.prevLabel}
-            onGoBack={goBack}
-          />
+          <div key="view-learn" className="animate-glass-enter">
+            <LearnSection
+              instrument={activeInstrument}
+              onSelectInstrument={selectInstrument}
+              refFrequency={refFrequency}
+              learnState={navState.learn}
+              onUpdateLearn={(learnPatch, options) =>
+                navigate({ learn: learnPatch }, options)
+              }
+              canGoBack={navState.stepIndex > 0}
+              prevLabel={navState.prevLabel}
+              onGoBack={goBack}
+            />
+          </div>
         )}
       </main>
 

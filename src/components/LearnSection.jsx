@@ -1428,7 +1428,7 @@ const LearnSection = ({
                 <div
                   role="group"
                   aria-label="Root Note Selector"
-                  className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-6 lg:grid-cols-12 gap-1.5 py-0.5 pr-0.5 sm:py-0 sm:pr-0"
+                  className="flex overflow-x-auto touch-scroll-x no-scrollbar sm:grid sm:grid-cols-6 lg:grid-cols-12 gap-1.5 py-0.5 pr-0.5 sm:py-0 sm:pr-0"
                 >
                   {CHROMATIC_NOTES.map((note) => {
                     const active = rootPc === note.index;
@@ -1533,6 +1533,7 @@ const LearnSection = ({
             </div>
           )}
 
+      <div key={activeTab} className="animate-glass-enter flex flex-col gap-4 sm:gap-5">
       {/* TAB 1: CHORD LIBRARY & DIAGRAM LOOKUP */}
       {activeTab === 'chords' && (
         <section aria-label="Chord Diagrams Library" className="flex flex-col gap-4">
@@ -2529,6 +2530,7 @@ const LearnSection = ({
           refFrequency={refFrequency}
         />
       )}
+      </div>
         </ConnectedFolderPanel>
       </div>
 

@@ -16,7 +16,6 @@ import RhythmTheorySection from './RhythmTheorySection';
 import {
   SegmentedPillControl,
   UnderlineHoverTabs,
-  VerticalSidebarNav,
 } from './MotionNavPrimitives';
 
 const THEORY_TOPICS = [
@@ -537,16 +536,16 @@ const TheoryGuidesSection = ({
   return (
     <section
       aria-label="Music Theory, Tabs, Circle of Fifths, and Nashville Numbers"
-      className="grid grid-cols-1 lg:grid-cols-[244px_minmax(0,1fr)] gap-4 sm:gap-5 items-start"
+      className="flex flex-col gap-4 sm:gap-5"
     >
-      {/* Mobile / Tablet Inline Underline + Hover-Pill Topic Tabs */}
-      <div className="lg:hidden flex flex-col gap-2">
+      {/* Horizontal Topic Filter Bar (eliminates empty vertical sidebar space on all viewports) */}
+      <div className="glass-recessed rounded-[12px] p-3 sm:px-4 sm:py-3.5 flex flex-col gap-2.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display font-bold text-base text-white">
+          <h2 className="font-display font-bold text-base sm:text-lg text-white">
             Theory &amp; Studio Guides
           </h2>
-          <p className="font-sans text-xs text-slate-300">
-            <span className="font-mono text-cyan-300 font-semibold">{selectedRootName}</span> · {instMeta.shortLabel}
+          <p className="font-mono text-xs text-cyan-300 font-semibold">
+            {selectedRootName} · {instMeta.shortLabel}
           </p>
         </div>
         <UnderlineHoverTabs
@@ -561,28 +560,7 @@ const TheoryGuidesSection = ({
         />
       </div>
 
-      {/* Desktop Vertical Sidebar Navigation with Gliding Hover Pill & Left Accent Rail */}
-      <aside className="hidden lg:flex flex-col gap-3 glass-recessed rounded-[8px] p-3 sticky top-4">
-        <div className="px-2 pb-2 border-b border-white/10">
-          <h2 className="font-display font-bold text-sm text-white">
-            Theory &amp; Guides
-          </h2>
-          <p className="mt-0.5 font-mono text-[11px] text-cyan-300">
-            {selectedRootName} · {instMeta.shortLabel}
-          </p>
-        </div>
-        <VerticalSidebarNav
-          ariaLabel="Filter Theory Guide Topics"
-          items={THEORY_TOPICS.map((topic) => ({
-            id: topic.id,
-            label: topic.label,
-          }))}
-          value={topicFilter}
-          onChange={setTopicFilter}
-        />
-      </aside>
-
-      <div className="min-w-0 flex flex-col gap-5">
+      <div key={topicFilter} className="min-w-0 flex flex-col gap-5 animate-glass-enter">
       {/* 1. INTERACTIVE CIRCLE OF FIFTHS */}
       {showSection('circle') && (
         <article

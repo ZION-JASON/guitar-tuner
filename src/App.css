@@ -13,6 +13,8 @@
     color: #f8fafc;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
     margin: 0;
   }
 
@@ -30,9 +32,10 @@
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 14px;
-    height: 20px;
-    border-radius: 2px;
+    width: 16px;
+    height: 22px;
+    border-radius: 5px;
+    corner-shape: squircle;
     background: #22d3ee;
     border: 1px solid #a5f3fc;
     box-shadow: 0 2px 8px rgba(34, 211, 238, 0.35);
@@ -40,9 +43,10 @@
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 14px;
-    height: 20px;
-    border-radius: 2px;
+    width: 16px;
+    height: 22px;
+    border-radius: 5px;
+    corner-shape: squircle;
     background: #22d3ee;
     border: 1px solid #a5f3fc;
     box-shadow: 0 2px 8px rgba(34, 211, 238, 0.35);
@@ -72,7 +76,7 @@
   text-wrap: balance;
 }
 
-/* Primary machined dark studio panel */
+/* Primary machined dark studio panel (squircle geometry) */
 .glass-panel {
   background: linear-gradient(
     180deg,
@@ -82,12 +86,14 @@
   backdrop-filter: blur(12px) saturate(120%);
   -webkit-backdrop-filter: blur(12px) saturate(120%);
   border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  corner-shape: squircle;
   box-shadow:
     0 12px 32px rgba(2, 6, 23, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* On compact mobile viewports, skip heavy backdrop blur on scrolled content panels for 60fps touch scrolling while preserving surface depth */
+/* On compact mobile viewports, skip heavy backdrop blur on scrolled content panels for 60fps touch scrolling */
 @media (max-width: 767px) {
   .glass-panel {
     backdrop-filter: none;
@@ -104,6 +110,8 @@
 .glass-recessed {
   background: rgba(7, 11, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 11px;
+  corner-shape: squircle;
   box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.65);
 }
 
@@ -112,6 +120,31 @@
   background: rgba(9, 14, 25, 0.92);
   backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+/* Universal true squircle corner language across studio mode */
+html:not([data-theme="pixel"]) [class*="rounded"] {
+  corner-shape: squircle;
+}
+
+html:not([data-theme="pixel"]) [class*="rounded-\[2px\]"] {
+  border-radius: 7px;
+}
+
+html:not([data-theme="pixel"]) [class*="rounded-\[3px\]"] {
+  border-radius: 9px;
+}
+
+html:not([data-theme="pixel"]) [class*="rounded-\[4px\]"] {
+  border-radius: 12px;
+}
+
+html:not([data-theme="pixel"]) [class*="rounded-\[6px\]"] {
+  border-radius: 12px;
+}
+
+html:not([data-theme="pixel"]) [class*="rounded-\[8px\]"] {
+  border-radius: 14px;
 }
 
 .no-scrollbar {
@@ -123,19 +156,26 @@
   display: none;
 }
 
+.touch-scroll-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+  touch-action: pan-x pan-y;
+}
+
 @keyframes glass-enter {
   0% {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translate3d(0, 6px, 0) scale(0.993);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .animate-glass-enter {
-  animation: glass-enter 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: glass-enter 440ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
 }
 
 /* SVG theme-mode visibility toggles */
@@ -175,6 +215,7 @@ html[data-theme="pixel"] .studio-only {
 /* Enforce crisp 0px pixel edges site-wide */
 html[data-theme="pixel"] * {
   border-radius: 0px !important;
+  corner-shape: initial !important;
 }
 
 html[data-theme="pixel"] .font-mono {
@@ -302,20 +343,55 @@ html[data-theme="pixel"] .pixel-ruler-track {
 }
 
 /* ============================================================================
-   MOTION UI & CONNECTED FOLDER-STYLE TABS
+   MOTION UI & CONNECTED FOLDER-STYLE TABS (SQUIRCLE + SLOW TRANSFORM)
    ============================================================================ */
+.motion-pill-track {
+  border-radius: 12px;
+  corner-shape: squircle;
+}
+
+.motion-pill-indicator,
+.motion-hover-pill,
+.motion-sidebar-active {
+  border-radius: 9px;
+  corner-shape: squircle;
+  will-change: transform, width, opacity;
+}
+
+.motion-underline-bar {
+  will-change: transform, width;
+}
+
 .folder-panel {
   background: linear-gradient(180deg, #131c2e 0%, #0b111e 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  corner-shape: squircle;
   box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+  transition: border-top-left-radius 480ms cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-.folder-tab-active {
+@media (min-width: 640px) {
+  .folder-panel[data-panel-tl-square="true"] {
+    border-top-left-radius: 0px;
+  }
+}
+
+.folder-tab-btn,
+.folder-hover-tab,
+.folder-active-backdrop {
+  border-top-left-radius: 13px;
+  border-top-right-radius: 13px;
+  corner-shape: squircle;
+}
+
+.folder-active-backdrop {
   background: #131c2e;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   border-left: 1px solid rgba(255, 255, 255, 0.16);
   border-right: 1px solid rgba(255, 255, 255, 0.16);
   border-bottom: 0;
+  will-change: transform, width;
 }
 
 .folder-hover-tab {
@@ -323,6 +399,8 @@ html[data-theme="pixel"] .pixel-ruler-track {
   border-top: 1px solid rgba(103, 232, 249, 0.24);
   border-left: 1px solid rgba(103, 232, 249, 0.2);
   border-right: 1px solid rgba(103, 232, 249, 0.2);
+  border-bottom: 0;
+  will-change: transform, width, opacity;
 }
 
 .folder-fillet-fill {
@@ -345,14 +423,14 @@ html[data-theme="pixel"] .folder-panel {
     inset -2px -2px 0 rgba(2, 6, 23, 0.72);
 }
 
-html[data-theme="pixel"] .folder-tab-active {
+html[data-theme="pixel"] .folder-active-backdrop {
   background: #12182b;
   border-top: 2px solid #3c4f78;
   border-left: 2px solid #3c4f78;
   border-right: 2px solid #3c4f78;
   border-bottom: 0;
-  margin-bottom: -2px;
-  padding-bottom: 12px;
+  bottom: -2px;
+  height: auto !important;
   box-shadow: none !important;
 }
 
@@ -361,6 +439,8 @@ html[data-theme="pixel"] .folder-hover-tab {
   border-top: 2px solid #22d3ee;
   border-left: 2px solid #22d3ee;
   border-right: 2px solid #22d3ee;
+  border-bottom: 0;
+  bottom: -2px;
 }
 
 html[data-theme="pixel"] .motion-pill-track button:not(:disabled):active {

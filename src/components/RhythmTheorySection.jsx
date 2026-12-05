@@ -312,7 +312,7 @@ const RhythmTheorySection = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           {/* Demo Chord Quality Picker */}
           <SegmentedPillControl
             ariaLabel="Rhythm Example Chord Type"
@@ -324,13 +324,15 @@ const RhythmTheorySection = ({
             onChange={setDemoQualityId}
             variant="subtle"
             size="sm"
+            responsiveGridCols="grid-cols-3 sm:inline-flex"
+            className="flex-1 sm:flex-initial"
           />
 
           <button
             type="button"
             onClick={() => setWithClick((prev) => !prev)}
             aria-pressed={withClick}
-            className={`min-h-[40px] px-3 py-1.5 rounded-[2px] border font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+            className={`min-h-[40px] px-3 py-1.5 rounded-[7px] border font-mono text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               withClick
                 ? 'bg-cyan-400/18 text-cyan-200 border-cyan-300/45'
                 : 'bg-white/[0.05] text-slate-300 border-white/15 hover:bg-white/[0.12]'
@@ -343,7 +345,7 @@ const RhythmTheorySection = ({
             <button
               type="button"
               onClick={handleStopDemo}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-[2px] border border-rose-300/45 bg-rose-500/25 text-rose-100 font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-[7px] border border-rose-300/45 bg-rose-500/25 text-rose-100 font-mono text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
             >
               Stop Demo
             </button>
@@ -534,9 +536,9 @@ const RhythmTheorySection = ({
         </div>
 
         {/* Example Tempo Mode & Multi-Speed Controls */}
-        <div className="glass-recessed rounded-[6px] p-2.5 sm:p-3 border border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="glass-recessed rounded-[12px] p-2.5 sm:p-3 border border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
               Example Tempo:
             </span>
             <SegmentedPillControl
@@ -552,11 +554,13 @@ const RhythmTheorySection = ({
               onChange={handleSelectTempoMode}
               variant="cyan"
               size="sm"
+              responsiveGridCols="grid-cols-2 sm:inline-flex"
+              className="w-full sm:w-auto"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
               Speed:
             </span>
             <SegmentedPillControl
@@ -569,6 +573,8 @@ const RhythmTheorySection = ({
               onChange={handleSelectSpeedScale}
               variant="subtle"
               size="sm"
+              responsiveGridCols="grid-cols-4 sm:inline-flex"
+              className="w-full sm:w-auto"
             />
           </div>
         </div>
