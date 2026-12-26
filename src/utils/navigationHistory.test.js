@@ -117,5 +117,16 @@ test('normalizeNavSnapshot safely handles invalid or malformed popstate payloads
   });
   assert.equal(fretGameSnap.learn.tab, 'fretgame');
   assert.equal(describeNavSnapshot(fretGameSnap), 'Bass Fretboard Game');
+
+  const keyboardSnap = normalizeNavSnapshot({
+    view: 'keyboard',
+    keyboard: { tab: 'keygame', rootPc: 5, voice: 'epiano', inversion: 2 },
+  });
+  assert.equal(keyboardSnap.view, 'keyboard');
+  assert.equal(keyboardSnap.keyboard.tab, 'keygame');
+  assert.equal(keyboardSnap.keyboard.rootPc, 5);
+  assert.equal(keyboardSnap.keyboard.voice, 'epiano');
+  assert.equal(keyboardSnap.keyboard.inversion, 2);
+  assert.equal(describeNavSnapshot(keyboardSnap), 'Keyboard Guess the Key');
 });
 

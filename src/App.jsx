@@ -15,6 +15,7 @@ import {
 import TunerDisplay from './components/TunerDisplay';
 import StringMatrix from './components/StringMatrix';
 import LearnSection from './components/LearnSection';
+import KeyboardSection from './components/KeyboardSection';
 import ChromaTunerLogo from './components/ChromaTunerLogo';
 import {
   SegmentedPillControl,
@@ -78,6 +79,12 @@ function App() {
   }, [activeInstrument]);
 
   useEffect(() => {
+    if (navState.view === 'keyboard') {
+      learnAudio.warmInstrument('piano');
+    }
+  }, [navState.view]);
+
+  useEffect(() => {
     applyThemeToDocument(theme);
     saveTheme(theme);
   }, [theme]);
@@ -88,11 +95,17 @@ function App() {
 
   const navigate = useCallback(
     (patch, options = {}) => {
+      const prevView = navRef.current.view;
       const nextSnap = buildNextNavSnapshot(navRef.current, patch, options);
       if (nextSnap.view === 'tuner') {
         learnAudio.stopAll();
+        learnAudio.stopPianoKeys();
       } else {
         stopReferenceTone();
+        if (prevView === 'keyboard' && nextSnap.view !== 'keyboard') {
+          learnAudio.stopAll();
+          learnAudio.stopPianoKeys();
+        }
       }
       navRef.current = nextSnap;
       setNavState(nextSnap);
@@ -165,21 +178,32 @@ function App() {
               className="w-4 h-4 sm:w-7 sm:h-7 shrink-0"
               pixel={isPixelTheme}
             />
-            <span>ChromaTuner</span>
+            <span className="hidden min-[400px]:inline">ChromaTuner</span>
+            <span className="min-[400px]:hidden">CT</span>
           </button>
 
-          {/* Top-Level Navigation: Tuner | Learn */}
+          {/* Top-Level Navigation: Tuner | Learn | Keyboard */}
           <nav aria-label="Primary Navigation" className="shrink-0">
             <SegmentedPillControl
               items={[
                 { id: 'tuner', label: 'Tuner' },
                 { id: 'learn', label: 'Learn' },
+                {
+                  id: 'keyboard',
+                  label: (
+                    <>
+                      <span className="sm:hidden">Keys</span>
+                      <span className="hidden sm:inline">Keyboard</span>
+                    </>
+                  ),
+                  ariaLabel: 'Keyboard',
+                },
               ]}
               value={activeView}
               onChange={switchView}
               variant="cyan"
               size="sm"
-              buttonClassName="min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-5 text-[11px] sm:text-xs"
+              buttonClassName="min-h-[34px] sm:min-h-[36px] px-2 sm:px-4.5 text-[11px] sm:text-xs"
             />
           </nav>
 
@@ -352,6 +376,19 @@ function App() {
                 onStopTone={stopReferenceTone}
               />
             </div>
+          </div>
+        ) : activeView === 'keyboard' ? (
+          <div key="view-keyboard" className="animate-glass-enter">
+            <KeyboardSection
+              refFrequency={refFrequency}
+              keyboardState={navState.keyboard}
+              onUpdateKeyboard={(kbPatch, options) =>
+                navigate({ keyboard: kbPatch }, options)
+              }
+              canGoBack={navState.stepIndex > 0}
+              prevLabel={navState.prevLabel}
+              onGoBack={goBack}
+            />
           </div>
         ) : (
           <div key="view-learn" className="animate-glass-enter">

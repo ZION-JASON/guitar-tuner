@@ -82,6 +82,31 @@ const INSTRUMENT_TIMBRE = {
     defaultNoteDuration: 1.75,
     defaultChordDuration: 2.35,
   },
+  piano: {
+    pickPos: 0.14,
+    loopDamping: 0.11,
+    rt60DbPerSec: -5.2,
+    noiseMix: 0.06,
+    noiseCutoffRatio: 0.12,
+    pluckRoundFrac: 0.05,
+    bodyTapMix: 0.06,
+    bodyTapHz: 112,
+    bodyLowHz: 110,
+    bodyLowGainDb: 2.0,
+    bodyMidHz: 320,
+    bodyMidGainDb: 1.2,
+    presenceHz: 2800,
+    presenceGainDb: 0.8,
+    attackCutoffHz: 5200,
+    sustainCutoffHz: 1850,
+    brightnessDecaySec: 0.72,
+    roomWetMix: 0.24,
+    sampleRoomWetMix: 0.2,
+    roomDecaySec: 0.42,
+    strumStepSec: 0.011,
+    defaultNoteDuration: 2.4,
+    defaultChordDuration: 3.3,
+  },
 };
 
 export function getInstrumentTimbre(instrumentId = 'guitar') {
@@ -467,6 +492,10 @@ export function createStudioSampleChain(ctx, instrument = 'guitar', { velocity =
     toneWarmth.frequency.value = 390;
     toneWarmth.gain.value = 1.6;
     toneWarmth.Q.value = 0.95;
+  } else if (instrument === 'piano') {
+    toneWarmth.frequency.value = 240;
+    toneWarmth.gain.value = 0.9;
+    toneWarmth.Q.value = 0.75;
   } else {
     toneWarmth.frequency.value = 185;
     toneWarmth.gain.value = 1.1;
@@ -481,6 +510,8 @@ export function createStudioSampleChain(ctx, instrument = 'guitar', { velocity =
     airFilter.frequency.value = 2600 + clampedVel * 900;
   } else if (instrument === 'ukulele') {
     airFilter.frequency.value = 4600 + clampedVel * 1800;
+  } else if (instrument === 'piano') {
+    airFilter.frequency.value = 6200 + clampedVel * 3600;
   } else {
     airFilter.frequency.value = 5400 + clampedVel * 3200;
   }
@@ -554,6 +585,9 @@ export class LearnAudioEngine {
     this._rhythmDemoUiTimers = new Set();
     this._rhythmDemoOnSlot = null;
     this._rhythmDemoOnStop = null;
+
+    this._pianoVoices = new Map();
+    this._pianoVoiceSeq = 0;
 
     this._bindGlobalUnlock();
   }
@@ -2094,8 +2128,498 @@ export class LearnAudioEngine {
     this._seqUiTimers.clear();
   }
 
+  _schedulePianoSynthVoice(ctx, freq, { voice = 'epiano', startTime, durationSec = 2.6, volume = 0.34, pan = 0, sustained = false }) {
+    const safeStart = Math.max(ctx.currentTime, startTime);
+    const env = ctx.createGain();
+    const peak = Math.max(0.02, volume);
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const osc3 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    const g3 = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+
+    if (voice === 'pad') {
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc3.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, safeStart);
+      osc2.frequency.setValueAtTime(freq * 1.004, safeStart);
+      osc3.frequency.setValueAtTime(freq * 0.5, safeStart);
+      g1.gain.value = 0.32;
+      g2.gain.value = 0.48;
+      g3.gain.value = 0.25;
+      filter.frequency.setValueAtTime(Math.min(2600, Math.max(620, freq * 3.8)), safeStart);
+      filter.Q.value = 0.8;
+      env.gain.setValueAtTime(0.0001, safeStart);
+      env.gain.linearRampToValueAtTime(peak * 0.85, safeStart + 0.085);
+      if (!sustained) {
+        env.gain.setTargetAtTime(peak * 0.62, safeStart + 0.14, 0.32);
+      }
+    } else if (voice === 'epiano') {
+      // Rhodes-like warm electric piano: fundamental + bell-like tine overtone + subtle octave warmth
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc3.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, safeStart);
+      osc2.frequency.setValueAtTime(freq * 2, safeStart);
+      osc3.frequency.setValueAtTime(freq * 3.005, safeStart);
+      g1.gain.setValueAtTime(0.76, safeStart);
+      g2.gain.setValueAtTime(0.32, safeStart);
+      g2.gain.exponentialRampToValueAtTime(0.06, safeStart + 0.55);
+      g3.gain.setValueAtTime(0.18, safeStart);
+      g3.gain.exponentialRampToValueAtTime(0.004, safeStart + 0.18);
+      filter.frequency.setValueAtTime(Math.min(4800, Math.max(1100, freq * 6.5)), safeStart);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(580, freq * 2.4), safeStart + 0.85);
+      filter.Q.value = 0.65;
+      env.gain.setValueAtTime(0.0001, safeStart);
+      env.gain.linearRampToValueAtTime(peak, safeStart + 0.004);
+      if (!sustained) {
+        env.gain.exponentialRampToValueAtTime(0.0008, safeStart + Math.max(0.8, durationSec));
+      } else {
+        env.gain.setTargetAtTime(peak * 0.6, safeStart + 0.08, 0.55);
+      }
+    } else {
+      // Realistic multi-partial acoustic piano fallback before MP3 finishes decoding
+      osc1.type = 'triangle';
+      osc2.type = 'sawtooth';
+      osc3.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, safeStart);
+      osc2.frequency.setValueAtTime(freq * 2.002, safeStart);
+      osc3.frequency.setValueAtTime(freq * 1.0018, safeStart);
+      g1.gain.setValueAtTime(0.68, safeStart);
+      g2.gain.setValueAtTime(0.18, safeStart);
+      g2.gain.exponentialRampToValueAtTime(0.015, safeStart + 0.7);
+      g3.gain.setValueAtTime(0.38, safeStart);
+      filter.frequency.setValueAtTime(Math.min(5400, Math.max(1000, freq * 7.5)), safeStart);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.2), safeStart + 0.9);
+      filter.Q.value = 0.7;
+      env.gain.setValueAtTime(0.0001, safeStart);
+      env.gain.linearRampToValueAtTime(peak, safeStart + 0.003);
+      if (!sustained) {
+        env.gain.exponentialRampToValueAtTime(0.0008, safeStart + Math.max(0.85, durationSec));
+      } else {
+        env.gain.setTargetAtTime(peak * 0.45, safeStart + 0.12, 0.75);
+      }
+    }
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    osc3.connect(g3);
+    g1.connect(filter);
+    g2.connect(filter);
+    g3.connect(filter);
+    filter.connect(env);
+
+    let tail = env;
+    let panner = null;
+    if (pan !== 0 && typeof ctx.createStereoPanner === 'function') {
+      panner = ctx.createStereoPanner();
+      panner.pan.value = Math.max(-0.48, Math.min(0.48, pan));
+      env.connect(panner);
+      tail = panner;
+    }
+
+    const wetMix = voice === 'pad' ? 0.34 : voice === 'epiano' ? 0.24 : 0.2;
+    this._connectToMasterBuses(ctx, tail, wetMix, safeStart);
+
+    const stopTime = sustained ? safeStart + 10 : safeStart + Math.max(0.9, durationSec) + 0.06;
+    [osc1, osc2, osc3].forEach((osc) => {
+      osc.start(safeStart);
+      osc.stop(stopTime);
+    });
+
+    const cleanup = () => {
+      try {
+        osc1.disconnect();
+        osc2.disconnect();
+        osc3.disconnect();
+        g1.disconnect();
+        g2.disconnect();
+        g3.disconnect();
+        filter.disconnect();
+        env.disconnect();
+        if (panner) panner.disconnect();
+      } catch {
+        // ignore
+      }
+    };
+    osc1.onended = cleanup;
+
+    return {
+      stop: (releaseSec = 0.22) => {
+        try {
+          const now = ctx.currentTime;
+          env.gain.cancelScheduledValues(now);
+          env.gain.setTargetAtTime(0.0001, now, Math.max(0.03, releaseSec * 0.35));
+          const endAt = now + releaseSec + 0.08;
+          [osc1, osc2, osc3].forEach((osc) => {
+            try {
+              osc.stop(endAt);
+            } catch {
+              // ignore already stopped
+            }
+          });
+        } catch {
+          // ignore
+        }
+      },
+    };
+  }
+
+  _midiToPianoPan(midi) {
+    return Math.max(-0.42, Math.min(0.42, ((midi - 60) / 36) * 0.42));
+  }
+
+  /**
+   * Starts a live polyphonic piano/EP/pad key voice and returns a key token so key-up can release smoothly.
+   */
+  startPianoKey(midi, refFrequency = 440, { voice = 'piano', sustain = false, velocity = 0.92 } = {}) {
+    if (!Number.isFinite(midi)) return null;
+    const freq = midiToFrequency(midi, refFrequency);
+    if (!Number.isFinite(freq) || freq <= 0) return null;
+
+    const { ctx, resumePromise } = this._unlockContextSync();
+    if (!ctx) return null;
+    if (voice === 'piano') {
+      this._warmInstrumentAsync(ctx, 'piano');
+    }
+
+    const token = `${midi}:${++this._pianoVoiceSeq}`;
+    const pan = this._midiToPianoPan(midi);
+    const launch = (activeCtx) => {
+      if (!activeCtx || activeCtx.state !== 'running') return;
+      if (voice === 'piano' && this._canDecodeSamples(activeCtx)) {
+        const match = findNearestSample('piano', freq);
+        if (match) {
+          const cached = this.sampleBuffers.get(match.key);
+          if (cached) {
+            const source = activeCtx.createBufferSource();
+            source.buffer = cached;
+            source.playbackRate.setValueAtTime(match.playbackRate, activeCtx.currentTime);
+            const chain = createStudioSampleChain(activeCtx, 'piano', { velocity });
+            const gain = activeCtx.createGain();
+            const peak = Math.max(0.05, 0.56 * velocity);
+            gain.gain.setValueAtTime(0.001, activeCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(peak, activeCtx.currentTime + 0.003);
+
+            source.connect(chain.input);
+            chain.output.connect(gain);
+            let tail = gain;
+            let panner = null;
+            if (typeof activeCtx.createStereoPanner === 'function') {
+              panner = activeCtx.createStereoPanner();
+              panner.pan.value = pan;
+              gain.connect(panner);
+              tail = panner;
+            }
+            this._connectToMasterBuses(activeCtx, tail, 0.2, activeCtx.currentTime);
+            const stopEntry = {
+              source,
+              gain,
+              stop: (releaseSec = 0.26) => {
+                try {
+                  const now = activeCtx.currentTime;
+                  gain.gain.cancelScheduledValues(now);
+                  gain.gain.setTargetAtTime(0.0001, now, Math.max(0.035, releaseSec * 0.34));
+                  source.stop(now + releaseSec + 0.08);
+                } catch {
+                  // ignore
+                }
+              },
+            };
+            this._pianoVoices.set(token, stopEntry);
+            source.onended = () => {
+              this._pianoVoices.delete(token);
+              try {
+                source.disconnect();
+                chain.output.disconnect();
+                gain.disconnect();
+                if (panner) panner.disconnect();
+              } catch {
+                // ignore
+              }
+            };
+            source.start(activeCtx.currentTime);
+            if (!sustain) {
+              source.stop(activeCtx.currentTime + Math.min(3.8, cached.duration / Math.max(0.3, match.playbackRate)));
+            }
+            return;
+          }
+          loadSampleBuffer(activeCtx, match, this.sampleBuffers, this.sampleInFlight).catch(() => {});
+        }
+      }
+
+      const synthVoice = this._schedulePianoSynthVoice(activeCtx, freq, {
+        voice,
+        startTime: activeCtx.currentTime,
+        durationSec: voice === 'pad' ? 4.2 : 2.8,
+        volume: (voice === 'pad' ? 0.22 : 0.34) * velocity,
+        pan,
+        sustained: sustain,
+      });
+      this._pianoVoices.set(token, synthVoice);
+    };
+
+    if (ctx.state === 'running' || !resumePromise) {
+      launch(ctx);
+    } else {
+      resumePromise.then(() => launch(this.ctx)).catch(() => {});
+    }
+    return token;
+  }
+
+  releasePianoKey(token, { sustain = false } = {}) {
+    if (!token) return;
+    const entry = this._pianoVoices.get(token);
+    if (!entry) return;
+    if (sustain) {
+      entry.stop(1.8);
+    } else {
+      entry.stop(0.24);
+    }
+    this._pianoVoices.delete(token);
+  }
+
+  playPianoNote(midi, refFrequency = 440, { voice = 'piano', durationSec = 2.0, volume = 0.52, delaySec = 0 } = {}) {
+    if (!Number.isFinite(midi)) return;
+    const freq = midiToFrequency(midi, refFrequency);
+    if (!Number.isFinite(freq) || freq <= 0) return;
+
+    const gen = this.playGen;
+    const pan = this._midiToPianoPan(midi);
+    this._withReadyContext(
+      gen,
+      (ctx) => {
+        const startTime = ctx.currentTime + Math.max(0, delaySec);
+        if (voice === 'piano' && this._canDecodeSamples(ctx)) {
+          const match = findNearestSample('piano', freq);
+          const cached = match ? this.sampleBuffers.get(match.key) : null;
+          if (cached) {
+            this._scheduleSampledFreq(ctx, cached, match.playbackRate, {
+              instrument: 'piano',
+              startTime,
+              durationSec,
+              volume,
+              pan,
+              velocity: 0.94,
+            });
+            return;
+          }
+        }
+        this._schedulePianoSynthVoice(ctx, freq, {
+          voice,
+          startTime,
+          durationSec,
+          volume: volume * (voice === 'pad' ? 0.55 : 0.72),
+          pan,
+          sustained: false,
+        });
+      },
+      {
+        instrument: 'piano',
+        preloadFreqs: voice === 'piano' ? [freq] : null,
+        preloadTimeoutMs: 170,
+      }
+    );
+  }
+
+  playPianoChord(
+    midiNotes,
+    refFrequency = 440,
+    { voice = 'piano', style = 'block', sustain = true, durationSec = 2.6, onStep = null, onComplete = null } = {}
+  ) {
+    this.stopAll();
+    if (!Array.isArray(midiNotes) || midiNotes.length === 0) return;
+
+    const gen = this.playGen;
+    const clean = midiNotes.filter((m) => Number.isFinite(m));
+    const freqs = clean.map((m) => midiToFrequency(m, refFrequency)).filter((f) => f > 0);
+    if (clean.length === 0) return;
+
+    this._withReadyContext(
+      gen,
+      (ctx) => {
+        const total = clean.length;
+        const perNoteVol = Math.min(0.46, 1.38 / Math.max(1, total));
+        const dur = sustain ? Math.max(durationSec, 2.8) : Math.min(durationSec, 1.65);
+
+        let stepMs = 14;
+        if (style === 'arpeggio') {
+          stepMs = 185;
+        } else if (style === 'broken') {
+          stepMs = 260;
+        }
+
+        const seqOrder =
+          style === 'broken' && clean.length >= 3
+            ? [clean[0], clean[1], clean[2], ...clean.slice(3), clean[1]]
+            : clean;
+
+        seqOrder.forEach((midi, idx) => {
+          const delaySec = (idx * stepMs) / 1000;
+          const startTime = ctx.currentTime + delaySec;
+          const freq = midiToFrequency(midi, refFrequency);
+          const pan = this._midiToPianoPan(midi);
+          const accent = idx === 0 ? 1.06 : idx === seqOrder.length - 1 ? 0.98 : 0.9;
+          const noteVol = perNoteVol * accent;
+
+          if (voice === 'piano' && this._canDecodeSamples(ctx)) {
+            const match = findNearestSample('piano', freq);
+            const cached = match ? this.sampleBuffers.get(match.key) : null;
+            if (cached) {
+              this._scheduleSampledFreq(ctx, cached, match.playbackRate, {
+                instrument: 'piano',
+                startTime,
+                durationSec: dur,
+                volume: noteVol,
+                pan,
+                velocity: accent * 0.94,
+              });
+            } else {
+              this._schedulePianoSynthVoice(ctx, freq, {
+                voice: 'piano',
+                startTime,
+                durationSec: dur,
+                volume: noteVol * 0.72,
+                pan,
+                sustained: false,
+              });
+            }
+          } else {
+            this._schedulePianoSynthVoice(ctx, freq, {
+              voice,
+              startTime,
+              durationSec: dur,
+              volume: noteVol * (voice === 'pad' ? 0.56 : 0.7),
+              pan,
+              sustained: false,
+            });
+          }
+
+          if (onStep) {
+            const tId = setTimeout(() => {
+              this.timers.delete(tId);
+              if (gen === this.playGen) onStep(midi, idx);
+            }, Math.round(delaySec * 1000));
+            this.timers.add(tId);
+          }
+        });
+
+        if (onComplete) {
+          const doneMs = Math.round(seqOrder.length * stepMs + (style === 'block' ? 520 : 280));
+          const endId = setTimeout(() => {
+            this.timers.delete(endId);
+            if (gen === this.playGen) onComplete();
+          }, doneMs);
+          this.timers.add(endId);
+        }
+      },
+      {
+        instrument: 'piano',
+        preloadFreqs: voice === 'piano' ? freqs : null,
+        preloadTimeoutMs: 220,
+      }
+    );
+  }
+
+  playPianoSequence(
+    midiNotes,
+    refFrequency = 440,
+    { voice = 'piano', stepMs = 240, onStep = null, onComplete = null } = {}
+  ) {
+    this.stopAll();
+    if (!Array.isArray(midiNotes) || midiNotes.length === 0) return;
+    const gen = this.playGen;
+    const clean = midiNotes.filter((m) => Number.isFinite(m));
+    const freqs = clean.map((m) => midiToFrequency(m, refFrequency)).filter((f) => f > 0);
+
+    this._withReadyContext(
+      gen,
+      (ctx) => {
+        clean.forEach((midi, idx) => {
+          const delayMs = idx * stepMs;
+          const startTime = ctx.currentTime + delayMs / 1000;
+          const freq = midiToFrequency(midi, refFrequency);
+          const pan = this._midiToPianoPan(midi);
+          const noteDur = Math.max(0.55, (stepMs / 1000) * 1.9);
+          const accent = idx === 0 || idx === clean.length - 1 ? 1.04 : 0.9;
+
+          if (voice === 'piano' && this._canDecodeSamples(ctx)) {
+            const match = findNearestSample('piano', freq);
+            const cached = match ? this.sampleBuffers.get(match.key) : null;
+            if (cached) {
+              this._scheduleSampledFreq(ctx, cached, match.playbackRate, {
+                instrument: 'piano',
+                startTime,
+                durationSec: noteDur,
+                volume: 0.48 * accent,
+                pan,
+                velocity: accent * 0.92,
+              });
+            } else {
+              this._schedulePianoSynthVoice(ctx, freq, {
+                voice: 'piano',
+                startTime,
+                durationSec: noteDur,
+                volume: 0.34 * accent,
+                pan,
+                sustained: false,
+              });
+            }
+          } else {
+            this._schedulePianoSynthVoice(ctx, freq, {
+              voice,
+              startTime,
+              durationSec: noteDur,
+              volume: (voice === 'pad' ? 0.24 : 0.34) * accent,
+              pan,
+              sustained: false,
+            });
+          }
+
+          if (onStep) {
+            const tId = setTimeout(() => {
+              this.timers.delete(tId);
+              if (gen === this.playGen) onStep(idx, midi);
+            }, delayMs);
+            this.timers.add(tId);
+          }
+        });
+
+        if (onComplete) {
+          const endId = setTimeout(() => {
+            this.timers.delete(endId);
+            if (gen === this.playGen) onComplete();
+          }, clean.length * stepMs + 220);
+          this.timers.add(endId);
+        }
+      },
+      {
+        instrument: 'piano',
+        preloadFreqs: voice === 'piano' ? freqs : null,
+        preloadTimeoutMs: 220,
+      }
+    );
+  }
+
+  stopPianoKeys() {
+    this._pianoVoices.forEach((entry) => {
+      try {
+        entry.stop(0.12);
+      } catch {
+        // ignore
+      }
+    });
+    this._pianoVoices.clear();
+  }
+
   dispose() {
     this.stopAll();
+    this.stopPianoKeys();
     this.stopMetronome();
     this.stopCustomProgression();
     this.stopRhythmDemo();

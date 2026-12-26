@@ -54,6 +54,18 @@ export const SAMPLE_LIBRARY_CONFIG = {
     ],
     priorityNotes: ['G3', 'A3', 'Cs4', 'E4', 'Fs4', 'A4', 'B4', 'Cs5', 'D5', 'E5'],
   },
+  piano: {
+    folder: 'piano',
+    basePath: '/samples/piano',
+    notes: [
+      'C2', 'Ds2', 'Fs2', 'A2',
+      'C3', 'Ds3', 'Fs3', 'A3',
+      'C4', 'Ds4', 'Fs4', 'A4',
+      'C5', 'Ds5', 'Fs5', 'A5',
+      'C6',
+    ],
+    priorityNotes: ['C4', 'Ds4', 'Fs4', 'A4', 'C5', 'C3', 'Ds3', 'Fs3', 'A3'],
+  },
 };
 
 export function noteLabelToMidi(label) {
